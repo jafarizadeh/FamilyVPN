@@ -57,6 +57,14 @@ The existing validation sequence is useful: hostname/certificate verification, X
 - Extracted the temporary client renderer for inspection without reading a profile or starting a process. Replaced verifier `assert` checks with explicit runtime checks, so `python -O` cannot remove preconditions, network-test calls or protocol checks. Generated transport and firewall policy are unchanged.
 - Added synthetic tests for validation boundaries, path/marker refusal, loopback/TLS rendering, verifier preconditions, config-test failure, stream EOF and mocked process cleanup. Run `python3 -m unittest discover -s tests -v` and `python3 -O -m unittest discover -s tests -v` from the repository root. These tests do not execute Xray, systemd, nftables, curl or OpenSSL and do not establish runtime support for the rendered settings.
 
+## Follow-up stop-safety change (2026-11-27)
+
+The cleanup implementation now stops the stage and checks the systemd load/active state, main/control PID, and the service cgroup when present before proceeding to stop the firewall. Stop failures and incomplete or ambiguous state retain isolation and recovery files. Six additional mocked tests exercise these conditions. Both normal and optimized Python runs passed all 33 offline tests.
+
+Operator validation on the actual dedicated Pi confirmed successful service exit, an active dedicated firewall and existing stage table during the stop, continued SSH, successful stage restart and listener readiness, and the optimized verifier's authenticated TLS/TCP, UDP DNS, private IPv4 canary, invalid ID and wrong-hostname checks.
+
+The stop-failure cases were mocked; no deliberate stop failure or rule deletion was induced on the actual host. This does not establish ownership or serialization of every cleanup resource, continuous firewall integrity, safe behavior under arbitrary host firewall replacement, or WAN freshness. These are still public-deployment gates. No public forwarding was configured.
+
 ## Remaining deployment gates
 
 1. Resolve the high-severity review findings with small reviewed changes and isolated failure tests. Retain the current private-only scope throughout that work.

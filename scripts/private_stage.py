@@ -64,12 +64,62 @@ def put(path, content, mode=0o640, gid=0):
 def dump(path, data, mode=0o640, gid=0):
     put(path, json.dumps(data, indent=2) + "\n", mode, gid)
 
+def service_state(unit):
+    fields = ("LoadState", "ActiveState", "MainPID", "ControlPID", "ControlGroup")
+    args = ["systemctl", "show", unit]
+    for field in fields:
+        args += ["-p", field]
+    values = {}
+    for line in run(*args).stdout.splitlines():
+        key, sep, value = line.partition("=")
+        if not sep or key not in fields or key in values:
+            raise RuntimeError("Unexpected systemd state output")
+        values[key] = value
+    if set(values) != set(fields):
+        raise RuntimeError("Incomplete systemd state; keeping isolation")
+    return values
+
+
+def confirm_stopped(unit, state=None):
+    state = service_state(unit) if state is None else state
+    if (state["LoadState"] not in ("loaded", "not-found")
+            or state["ActiveState"] not in ("inactive", "failed")
+            or state["MainPID"] != "0" or state["ControlPID"] != "0"):
+        raise RuntimeError("Stage process exit not confirmed; keeping isolation")
+    group = state["ControlGroup"]
+    if group:
+        # Only the dedicated service's own cgroup is a valid inspection target.
+        if group != "/system.slice/" + unit:
+            raise RuntimeError("Unexpected stage cgroup; keeping isolation")
+        base = pathlib.Path("/sys/fs/cgroup")
+        if not (base / "cgroup.controllers").is_file():
+            raise RuntimeError("Cannot confirm cgroup v2 state; keeping isolation")
+        cgroup = base / group.lstrip("/")
+        if cgroup.exists():
+            values = dict(line.split() for line in (cgroup / "cgroup.events").read_text().splitlines())
+            if values.get("populated") != "0":
+                raise RuntimeError("Stage cgroup not empty; keeping isolation")
+
+
+def stop_confirmed(unit):
+    before = service_state(unit)
+    if before["LoadState"] == "not-found":
+        confirm_stopped(unit, before)
+        return
+    if before["LoadState"] != "loaded":
+        raise RuntimeError("Unrecognized unit state; keeping isolation")
+    # Never ignore a stop error or timeout. Firewall removal is downstream.
+    run("systemctl", "stop", unit)
+    confirm_stopped(unit)
+
+
 def cleanup():
     marker = P / "deployment.marker"
     if P.is_symlink() or not marker.is_file() or marker.is_symlink() or marker.read_text() != "familyvpn-stage-v1\n":
         raise RuntimeError("No verified stage marker; refusing removal")
-    for unit in (SERVICE, FIREWALL):
-        run("systemctl", "stop", unit, check=False)
+    # Keep the table and recovery files if stopping Xray is uncertain.
+    stop_confirmed(SERVICE)
+    stop_confirmed(FIREWALL)
     if run("nft", "list", "table", "inet", TABLE, check=False).returncode == 0:
         run("nft", "delete", "table", "inet", TABLE)
     for unit in (SERVICE, FIREWALL):

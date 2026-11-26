@@ -180,6 +180,61 @@ class CleanupBoundaryTests(OfflineTests):
                 self.assertTrue(deployment.exists())
 
 
+class StopSafetyTests(OfflineTests):
+    def state(self, active="inactive", pid="0", control="0", load="loaded", group=""):
+        return {"LoadState": load, "ActiveState": active, "MainPID": pid,
+                "ControlPID": control, "ControlGroup": group}
+
+    def test_active_or_uncertain_state_prevents_removal(self):
+        for state in (self.state(active="active", pid="99"),
+                      self.state(active="deactivating"),
+                      self.state(control="9"),
+                      self.state(load="error"),
+                      self.state(group="/unexpected")):
+            with self.subTest(state=state), self.assertRaisesRegex(RuntimeError, "keeping isolation"):
+                stage.confirm_stopped(stage.SERVICE, state)
+
+    def test_stop_error_prevents_any_later_cleanup_action(self):
+        with tempfile.TemporaryDirectory(dir=ROOT) as directory:
+            p=Path(directory)
+            (p/"deployment.marker").write_text("familyvpn-stage-v1\n")
+            with mock.patch.object(stage,"P",p), mock.patch.object(stage,"UNIT",p), \
+                    mock.patch.object(stage,"stop_confirmed",side_effect=RuntimeError("stop failed")) as stop, \
+                    mock.patch.object(stage,"run") as run:
+                with self.assertRaisesRegex(RuntimeError,"stop failed"):
+                    stage.cleanup()
+                stop.assert_called_once_with(stage.SERVICE)
+                run.assert_not_called()
+                self.assertTrue((p/"deployment.marker").is_file())
+
+    def test_stop_command_failure_never_reaches_confirmation(self):
+        with mock.patch.object(stage,"service_state",return_value=self.state(active="active",pid="8")) as state, \
+                mock.patch.object(stage,"run",side_effect=RuntimeError("stop error")) as run, \
+                mock.patch.object(stage,"confirm_stopped") as confirm:
+            with self.assertRaisesRegex(RuntimeError,"stop error"):
+                stage.stop_confirmed(stage.SERVICE)
+            run.assert_called_once_with("systemctl","stop",stage.SERVICE)
+            state.assert_called_once()
+            confirm.assert_not_called()
+
+    def test_post_stop_state_is_required(self):
+        with mock.patch.object(stage,"service_state",side_effect=[self.state(active="active",pid="8"), self.state(active="active",pid="8")]), \
+                mock.patch.object(stage,"run"):
+            with self.assertRaisesRegex(RuntimeError,"keeping isolation"):
+                stage.stop_confirmed(stage.SERVICE)
+
+    def test_missing_unit_with_zero_pids_is_safe_for_partial_install(self):
+        with mock.patch.object(stage,"service_state",return_value=self.state(load="not-found")), \
+                mock.patch.object(stage,"run") as run:
+            stage.stop_confirmed(stage.SERVICE)
+            run.assert_not_called()
+
+    def test_incomplete_systemd_output_fails_closed(self):
+        with mock.patch.object(stage,"run",return_value=SimpleNamespace(stdout="ActiveState=inactive\nMainPID=0\n")):
+            with self.assertRaisesRegex(RuntimeError,"Incomplete systemd state"):
+                stage.service_state(stage.SERVICE)
+
+
 class VerificationFailureTests(OfflineTests):
     def test_non_root_verification_stops_before_any_host_access(self):
         with mock.patch.object(verify.os, "geteuid", return_value=1000), \
