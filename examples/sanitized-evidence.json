@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "common": {
+    "backups_inspected": "NOT_TESTED",
+    "restore_proven": "NOT_TESTED",
+    "management_preserved": "NOT_TESTED",
+    "existing_services_preserved": "NOT_TESTED"
+  },
+  "transports": {
+    "gateway_wireguard": {
+      "local": {
+        "authenticated_client": "NOT_TESTED",
+        "ipv4_isolation": "NOT_TESTED",
+        "ipv6_isolation": "NOT_TESTED",
+        "dns_egress": "NOT_TESTED",
+        "rollback_proven": "NOT_TESTED"
+      },
+      "external": {
+        "owner_connection": "NOT_TESTED",
+        "carrier_connection": "NOT_TESTED",
+        "two_way_audio": "NOT_TESTED",
+        "two_way_video": "NOT_TESTED",
+        "reconnection": "NOT_TESTED",
+        "dns_routing": "NOT_TESTED",
+        "home_lan_rejected": "NOT_TESTED"
+      }
+    },
+    "flint_amneziawg": {
+      "local": {
+        "authenticated_client": "NOT_TESTED",
+        "ipv4_isolation": "NOT_TESTED",
+        "ipv6_isolation": "NOT_TESTED",
+        "dns_egress": "NOT_TESTED",
+        "rollback_proven": "NOT_TESTED"
+      },
+      "external": {
+        "owner_connection": "NOT_TESTED",
+        "carrier_connection": "NOT_TESTED",
+        "two_way_audio": "NOT_TESTED",
+        "two_way_video": "NOT_TESTED",
+        "reconnection": "NOT_TESTED",
+        "dns_routing": "NOT_TESTED",
+        "home_lan_rejected": "NOT_TESTED"
+      }
+    },
+    "pi_alternative": {
+      "local": {
+        "authenticated_client": "NOT_TESTED",
+        "ipv4_isolation": "NOT_TESTED",
+        "ipv6_isolation": "NOT_TESTED",
+        "dns_egress": "NOT_TESTED",
+        "rollback_proven": "NOT_TESTED"
+      },
+      "external": {
+        "owner_connection": "NOT_TESTED",
+        "carrier_connection": "NOT_TESTED",
+        "two_way_audio": "NOT_TESTED",
+        "two_way_video": "NOT_TESTED",
+        "reconnection": "NOT_TESTED",
+        "dns_routing": "NOT_TESTED",
+        "home_lan_rejected": "NOT_TESTED"
+      }
+    }
+  }
+}

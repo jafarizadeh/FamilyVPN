@@ -1,0 +1,24 @@
+# Private local configuration, backups and credentials
+.local/
+secrets/
+backups/
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+*.pcap
+*.pcapng
+*.mobileconfig
+*.ovpn
+*.conf.private
+*.sqlite*
+*.log
+__pycache__/
+.pytest_cache/
+.venv/
+build/
+dist/
+.DS_Store
