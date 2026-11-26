@@ -3,7 +3,8 @@
 
 Root only. New, dedicated files and nftables table; does not edit existing
 Xray, SSH, router configuration or enable public forwarding. The stage is
-not enabled at boot. Use --remove to roll back only this staging deployment.
+not enabled at boot. Removal requires a marker; see the Phase 04 review for
+ownership and failure-mode limitations. This script has no dry-run mode.
 """
 import argparse
 import ipaddress
@@ -13,7 +14,6 @@ import pathlib
 import pwd
 import shutil
 import subprocess
-import sys
 import uuid
 
 P = pathlib.Path("/etc/familyvpn-stage")
@@ -28,6 +28,25 @@ BLOCKED = ["0.0.0.0/8","10.0.0.0/8","100.64.0.0/10","127.0.0.0/8",
            "169.254.0.0/16","172.16.0.0/12","192.0.0.0/24","192.0.2.0/24",
            "192.168.0.0/16","198.18.0.0/15","198.51.100.0/24","203.0.113.0/24",
            "224.0.0.0/4","240.0.0.0/4"]
+
+def validate_network(listen, subnet, interface):
+    """Validate stage inputs without inspecting interfaces or changing the host."""
+    message = "Expected eth0 and an RFC1918 LAN host in a /24 to /30 subnet"
+    try:
+        if not isinstance(listen, str) or not isinstance(subnet, str):
+            raise ValueError
+        addr = ipaddress.IPv4Address(listen)
+        lan = ipaddress.IPv4Network(subnet, strict=True)
+        rfc1918 = (ipaddress.IPv4Network(x) for x in
+                   ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"))
+        if (interface != "eth0" or not any(lan.subnet_of(n) for n in rfc1918)
+                or addr not in lan or addr in (lan.network_address, lan.broadcast_address)
+                or not 24 <= lan.prefixlen <= 30):
+            raise ValueError
+    except (ValueError, TypeError):
+        # Do not echo operational addresses or malformed input in errors.
+        raise ValueError(message) from None
+    return addr, lan
 
 def run(*cmd, check=True, input=None, timeout=30):
     r = subprocess.run(cmd, input=input, text=True, capture_output=True, timeout=timeout)
@@ -71,17 +90,14 @@ def main():
         cleanup()
         print("STAGE_REMOVED")
         return
-    addr = ipaddress.IPv4Address(a.listen)
-    lan = ipaddress.IPv4Network(a.lan)
-    rfc1918 = [ipaddress.IPv4Network(x) for x in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")]
-    if not any(lan.subnet_of(n) for n in rfc1918) or addr not in lan or addr in (lan.network_address, lan.broadcast_address) or not 24 <= lan.prefixlen <= 30:
-        raise SystemExit("Expected an RFC1918 LAN host in a narrow subnet")
-    if a.interface != "eth0":
-        raise SystemExit("This deployment supports only dedicated Ethernet")
+    try:
+        addr, lan = validate_network(a.listen, a.lan, a.interface)
+    except ValueError as exc:
+        raise SystemExit(str(exc)) from None
     interfaces = json.loads(run("ip", "-j", "-4", "addr", "show", "dev", a.interface).stdout)
     if not any(x.get("local") == str(addr) for i in interfaces for x in i.get("addr_info", [])):
         raise SystemExit("Listen address is not on the dedicated Ethernet interface")
-    if any(x.exists() for x in (P, UNIT/FIREWALL, UNIT/SERVICE)):
+    if any(x.exists() or x.is_symlink() for x in (P, UNIT/FIREWALL, UNIT/SERVICE)):
         raise SystemExit("Stage files already exist; refusing overwrite")
     if run("nft", "list", "table", "inet", TABLE, check=False).returncode == 0:
         raise SystemExit("Stage table already exists; refusing overwrite")
