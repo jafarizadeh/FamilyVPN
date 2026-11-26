@@ -7,8 +7,8 @@ Status labels: VERIFIED, READY, IN PROGRESS, BLOCKED, NOT STARTED. A stage is ve
 | 00 | Hardware, reserved addresses, SSH, updates and software installation | VERIFIED (pre-project checks) |
 | 01 | Safe operational baseline, backups, threat model, rollback and diagnostic tests | IN PROGRESS |
 | 02 | Existing WireGuard baseline; verify isolation and local/external connection | NOT STARTED |
-| 03 | Flint AmneziaWG; local validation, isolation, independent client profiles | NOT STARTED |
-| 04 | Dedicated Pi alternative transport; local validation, isolation and authenticated profiles | IN PROGRESS (loopback smoke test only) |
+| 03 | Flint AmneziaWG; local validation, isolation, independent client profiles | BLOCKED (isolated kernel test failed; investigate before live use) |
+| 04 | Dedicated Pi alternative transport; local validation, isolation and authenticated profiles | IN PROGRESS (local TLS and synthetic isolation lab passed; deployment pending) |
 | 05 | Tests on iOS and Android with intended carrier, including real voice/video calls | BLOCKED until external participants are available |
 | 06 | Stability, recovery, latency and operational tuning | NOT STARTED |
 | 07 | Minimal management tooling, only if needed | NOT STARTED |

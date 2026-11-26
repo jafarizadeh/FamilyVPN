@@ -15,3 +15,12 @@ Phase 01 provides an offline, status-only evidence validator and a proposed back
 - The offline evidence validator passed all four unit tests, including malformed-input and redaction cases. The sample is deliberately NOT_TESTED.
 - Ran the Xray loopback lab on the dedicated Pi using the installed ARM64 binary. A valid temporary VLESS client reached a public HTTPS test page; an invalid client was rejected; one private IPv4 loopback canary was rejected. The temporary processes/configuration were removed. This was a local, unencrypted loopback test, not a TLS/REALITY test, full isolation test, or external-network test.
 - No persistent VPN configuration, router forwarding, or firewall changes were made. The permanent Xray service remains inactive. Carrier and mobile calling results remain NOT_TESTED.
+
+
+## Follow-up checkpoint
+
+- Astra Max completed the version 2 status-only acceptance validator, with independent iOS/Android results and candidate-level versus all-three acceptance. Thirteen unit tests passed independently on the development host. The v1 format is intentionally rejected instead of inferring phone outcomes.
+- The dedicated Pi passed a disposable local VLESS/TLS lab: verified trust and hostname, rejected an unrelated CA, a mismatched hostname and an unknown client, and rejected one private IPv4 loopback canary. The certificates and listeners were temporary.
+- The Flint isolated AmneziaWG test failed with RTNETLINK reporting Out of memory. Later kernel logs contained proc_register warnings and an AmneziaWG handshake stack frame; available memory was ample. This is a failed isolated test, not proof of general AmneziaWG incompatibility or a diagnosed firmware defect. Do not repeat the kernel stress test on the live router until it is understood. Cleanup and unchanged WAN routing were checked.
+- The Pi disposable service-UID nftables lab passed synthetic IPv4/IPv6 private-destination rejection, simulated external-destination reachability, established reply preservation, unrelated-UID reachability, and rollback/cleanup. No real LAN, WAN, DNS or production firewall validation is implied. SSH, the Ethernet route, HTTPS and existing Xray configuration remained healthy afterward.
+- No permanent VPN endpoint, public forwarding, production firewall change, or external carrier result was established.
