@@ -24,3 +24,11 @@ Phase 01 provides an offline, status-only evidence validator and a proposed back
 - The Flint isolated AmneziaWG test failed with RTNETLINK reporting Out of memory. Later kernel logs contained proc_register warnings and an AmneziaWG handshake stack frame; available memory was ample. This is a failed isolated test, not proof of general AmneziaWG incompatibility or a diagnosed firmware defect. Do not repeat the kernel stress test on the live router until it is understood. Cleanup and unchanged WAN routing were checked.
 - The Pi disposable service-UID nftables lab passed synthetic IPv4/IPv6 private-destination rejection, simulated external-destination reachability, established reply preservation, unrelated-UID reachability, and rollback/cleanup. No real LAN, WAN, DNS or production firewall validation is implied. SSH, the Ethernet route, HTTPS and existing Xray configuration remained healthy afterward.
 - No permanent VPN endpoint, public forwarding, production firewall change, or external carrier result was established.
+
+
+## Private stage checkpoint
+
+- Installed and started an independent private VLESS/TLS systemd service on the dedicated Pi, with a separate nftables unit. No router change or new public port forward. The original Xray service remains inactive. The stage is not enabled at boot.
+- The active stage passed authenticated TCP/HTTPS and UDP/DNS forwarding, invalid client and hostname rejection, and a private IPv4 canary test. Host UID policy rejected private IPv4 and IPv6 loopback canaries. Flint verified the TLS certificate over the private LAN; the Wi-Fi management address rejected the staging port.
+- Initial directory permission error was corrected; an immediate restart listener check was premature and was verified successfully afterward. Fully removed the stage, verified baseline SSH and Ethernet HTTPS, freshly deployed and repeated validation successfully. No production profile or certificate was distributed.
+- Details and limitations: [Phase 04 private stage](phase-04-private-stage.md).

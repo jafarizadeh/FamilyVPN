@@ -6,3 +6,6 @@
 
 
 `egress_isolation_lab.py` tests a prototype service-UID nftables policy in two disposable Linux network namespaces on the dedicated Pi. It requires root, iproute2, nftables, Python 3, and the existing unprivileged Xray service account. No default routes are created; tests use synthetic destinations. Run only on the authorized dedicated lab host. It tests private IPv4/IPv6 rejection and return traffic, not production firewall policy or DNS isolation.
+
+
+`private_stage.py` deploys/removes the marked, dedicated private TLS staging service on the authorized test Pi. `verify_private_stage.py` exercises the actual private-stage service with temporary local clients and no credential output. See [Phase 04 private stage](../docs/phase-04-private-stage.md) for operational scope, requirements, rollback and limitations.
