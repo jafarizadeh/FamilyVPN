@@ -12,3 +12,6 @@
 
 
 `check_private_stage.py` is a read-only private-stage policy audit. On the dedicated Pi, provide the intended private Ethernet listen address and LAN subnet as --listen and --lan. It compares the current stage nftables rules and selected Xray policy fields with the expected policy and a fresh observed WAN IPv4. It emits only sanitized status and does not install, repair, stop or restart anything. A PASS is a snapshot, not continuous enforcement.
+
+
+`guard_private_stage.py` implements a startup preflight and stop-only periodic safety check. `install_stage_guard.py` installs or removes the dedicated systemd units and startup drop-in on the authorized Pi, using the sibling source files. Run only as root with explicit private listen address and LAN; the timer is started but not boot-enabled. Removal stops the stage and keeps its firewall. The guard never repairs rules or restarts the stage. See the Phase 04 documentation for limitations and the required removal order.

@@ -73,6 +73,21 @@ The dedicated Pi passed the check in normal and optimized Python. A separate ope
 
 This is deliberately a point-in-time audit. It does not stop a running service automatically, continuously detect changes, inspect all host/gateway tables, establish every public home endpoint, prove real phone DNS/IPv6 behavior, or authorize forwarding. The existing private-only listener remains unchanged. Continuous containment and WAN freshness handling still require failure-injection tests and review.
 
+## Private-stage startup and periodic guard (2026-11-27)
+
+The dedicated Pi now has a stop-only policy guard installed using scripts/install_stage_guard.py. The guard is intentionally private-stage-only. The installer copies three root-owned Python modules into a dedicated directory, records file digests in a local manifest, creates a separate oneshot guard unit and timer, and adds a startup-check drop-in to the existing stage unit. No router or nftables rule is changed by the installer. The timer is active for this boot only; neither the stage nor its timer is enabled for boot startup.
+
+The stage startup preflight checks the active firewall and current observed WAN before Xray starts. A periodic check runs about 30 seconds after the previous check completes. When the running stage has an unexpected policy or a check errors, the guard tries to stop only the stage and confirm its exit; it retains the firewall and never automatically starts the stage. A failed external IP observation can stop the private stage even during an unrelated connectivity outage. The guard emits sanitized results; the WAN observation uses an external HTTPS endpoint. The operator must review any changed WAN/policy and manually start the service after a valid preflight.
+
+Observed private-stage tests:
+- A deliberately incorrect expected private address made the runtime monitor stop Xray while the firewall, SSH and management path remained active. No actual WAN address or firewall rule was altered.
+- The same incorrect expected address failed the standalone startup preflight; the correctly configured guard skipped the stopped service without restarting it. Manual stage start passed the real systemd preflight and restored the listener.
+- Removing the guard stopped the stage, removed its owned files and drop-in, and retained the firewall and SSH. Fresh installation and stage restart passed, as did subsequent TCP/UDP, authentication and private-canary checks.
+
+All 52 offline tests pass in both regular and optimized Python. This is periodic detection with a stop response, not continuous fail-closed network containment: between checks, on guard execution failure, or on a privileged external modification there may be an exposure window. This does not establish safe operation under actual firewall flush, real WAN change or public/mobile deployment. Do not open a public forward on the strength of these tests. The guard checks selected on-disk Xray policy fields and the actual stage table; it is not proof of all effective system or router policies.
+
+Before removing the whole private stage, remove the guard using the installer with --remove; it leaves the stage stopped and the dedicated firewall intact. Only then use the stage's own reviewed removal procedure. To change the guard, remove and reinstall it in an authorized maintenance window; it is not an unattended updater.
+
 ## Remaining deployment gates
 
 1. Resolve the high-severity review findings with small reviewed changes and isolated failure tests. Retain the current private-only scope throughout that work.

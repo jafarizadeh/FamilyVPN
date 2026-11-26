@@ -206,11 +206,12 @@ def protected_json(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def audit(addr, lan):
+def audit(addr, lan, *, require_stage_active=True):
     require(os.geteuid() == 0, "root required on dedicated Pi")
     account = pwd.getpwnam("xray")
     require(account.pw_uid > 0, "invalid service UID")
-    command("systemctl", "is-active", "familyvpn-stage.service")
+    if require_stage_active:
+        command("systemctl", "is-active", "familyvpn-stage.service")
     command("systemctl", "is-active", "familyvpn-stage-firewall.service")
     wan = parse_wan(command("curl", "--noproxy", "*", "--interface", "eth0", "-4",
                             "-fsS", "--max-time", "10", "https://www.cloudflare.com/cdn-cgi/trace"))

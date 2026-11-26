@@ -39,3 +39,9 @@ Phase 01 provides an offline, status-only evidence validator and a proposed back
 - Added point-in-time comparison of the installed stage firewall and Xray policy with intended rules and a fresh Ethernet WAN observation.
 - The live read-only audit passed; independently observed UCG WAN and Pi external IPv4 matched. No public endpoint value was recorded.
 - 41 offline tests pass in normal and optimized Python. Continuous failure handling and mobile acceptance remain outstanding. No router rules or live stage configuration changed.
+
+
+## Startup/periodic guard checkpoint
+
+- Installed the private-stage startup preflight and stop-only timer on the dedicated Pi. A synthetic policy mismatch triggered a real confirmed stage stop while retaining the firewall and SSH. Manual restart required a passing preflight. Guard removal/reinstallation and the subsequent private TCP/UDP tests passed.
+- 52 offline tests pass in normal and optimized Python. Periodic monitoring is not continuous isolation; public deployment and real phone/carrier tests remain pending. No router or stage firewall rules were changed.
