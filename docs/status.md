@@ -32,3 +32,10 @@ Phase 01 provides an offline, status-only evidence validator and a proposed back
 - The active stage passed authenticated TCP/HTTPS and UDP/DNS forwarding, invalid client and hostname rejection, and a private IPv4 canary test. Host UID policy rejected private IPv4 and IPv6 loopback canaries. Flint verified the TLS certificate over the private LAN; the Wi-Fi management address rejected the staging port.
 - Initial directory permission error was corrected; an immediate restart listener check was premature and was verified successfully afterward. Fully removed the stage, verified baseline SSH and Ethernet HTTPS, freshly deployed and repeated validation successfully. No production profile or certificate was distributed.
 - Details and limitations: [Phase 04 private stage](phase-04-private-stage.md).
+
+
+## Policy audit checkpoint
+
+- Added point-in-time comparison of the installed stage firewall and Xray policy with intended rules and a fresh Ethernet WAN observation.
+- The live read-only audit passed; independently observed UCG WAN and Pi external IPv4 matched. No public endpoint value was recorded.
+- 41 offline tests pass in normal and optimized Python. Continuous failure handling and mobile acceptance remain outstanding. No router rules or live stage configuration changed.

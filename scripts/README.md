@@ -9,3 +9,6 @@
 
 
 `private_stage.py` deploys/removes the marked, dedicated private TLS staging service on the authorized test Pi. `verify_private_stage.py` exercises the actual private-stage service with temporary local clients and no credential output. Both perform live operations and have no dry-run mode. Do not execute them for a repository review; use the [offline tests](../tests/README.md). See [Phase 04 private stage](../docs/phase-04-private-stage.md) for the unresolved cleanup/ownership and deployment gates. A removal marker alone does not prove ownership of the units or firewall table.
+
+
+`check_private_stage.py` is a read-only private-stage policy audit. On the dedicated Pi, provide the intended private Ethernet listen address and LAN subnet as --listen and --lan. It compares the current stage nftables rules and selected Xray policy fields with the expected policy and a fresh observed WAN IPv4. It emits only sanitized status and does not install, repair, stop or restart anything. A PASS is a snapshot, not continuous enforcement.

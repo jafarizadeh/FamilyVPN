@@ -65,6 +65,14 @@ Operator validation on the actual dedicated Pi confirmed successful service exit
 
 The stop-failure cases were mocked; no deliberate stop failure or rule deletion was induced on the actual host. This does not establish ownership or serialization of every cleanup resource, continuous firewall integrity, safe behavior under arbitrary host firewall replacement, or WAN freshness. These are still public-deployment gates. No public forwarding was configured.
 
+## Point-in-time policy audit (2026-11-27)
+
+Added scripts/check_private_stage.py, a root-only read-only audit of the currently deployed private stage. It compares the actual nftables table, chain definitions and ordered rule expressions against the intended private-stage policy; only runtime handles and semantically equivalent IPv4 prefix-set representations are normalized. It checks the server configuration's listener, private/WAN deny set, IPv6 rejection, outbound types and server DNS settings. It obtains a fresh IPv4 observation via the dedicated Ethernet path. Failures produce a sanitized FAIL and a nonzero exit status. No firewall, service, or router settings are changed.
+
+The dedicated Pi passed the check in normal and optimized Python. A separate operator inspection confirmed the current public IPv4 observation matches the UCG WAN interface address. Eight synthetic tests cover missing, extra and reordered rules, altered chains, changed WAN address, incorrect UID, altered proxy rules and invalid WAN observations. All 41 offline tests passed in both Python modes.
+
+This is deliberately a point-in-time audit. It does not stop a running service automatically, continuously detect changes, inspect all host/gateway tables, establish every public home endpoint, prove real phone DNS/IPv6 behavior, or authorize forwarding. The existing private-only listener remains unchanged. Continuous containment and WAN freshness handling still require failure-injection tests and review.
+
 ## Remaining deployment gates
 
 1. Resolve the high-severity review findings with small reviewed changes and isolated failure tests. Retain the current private-only scope throughout that work.
