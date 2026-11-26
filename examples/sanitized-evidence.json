@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "common": {
     "backups_inspected": "NOT_TESTED",
     "restore_proven": "NOT_TESTED",
@@ -16,13 +16,24 @@
         "rollback_proven": "NOT_TESTED"
       },
       "external": {
-        "owner_connection": "NOT_TESTED",
-        "carrier_connection": "NOT_TESTED",
-        "two_way_audio": "NOT_TESTED",
-        "two_way_video": "NOT_TESTED",
-        "reconnection": "NOT_TESTED",
-        "dns_routing": "NOT_TESTED",
-        "home_lan_rejected": "NOT_TESTED"
+        "ios": {
+          "owner_connection": "NOT_TESTED",
+          "carrier_connection": "NOT_TESTED",
+          "two_way_audio": "NOT_TESTED",
+          "two_way_video": "NOT_TESTED",
+          "reconnection": "NOT_TESTED",
+          "dns_routing": "NOT_TESTED",
+          "home_lan_rejected": "NOT_TESTED"
+        },
+        "android": {
+          "owner_connection": "NOT_TESTED",
+          "carrier_connection": "NOT_TESTED",
+          "two_way_audio": "NOT_TESTED",
+          "two_way_video": "NOT_TESTED",
+          "reconnection": "NOT_TESTED",
+          "dns_routing": "NOT_TESTED",
+          "home_lan_rejected": "NOT_TESTED"
+        }
       }
     },
     "flint_amneziawg": {
@@ -34,13 +45,24 @@
         "rollback_proven": "NOT_TESTED"
       },
       "external": {
-        "owner_connection": "NOT_TESTED",
-        "carrier_connection": "NOT_TESTED",
-        "two_way_audio": "NOT_TESTED",
-        "two_way_video": "NOT_TESTED",
-        "reconnection": "NOT_TESTED",
-        "dns_routing": "NOT_TESTED",
-        "home_lan_rejected": "NOT_TESTED"
+        "ios": {
+          "owner_connection": "NOT_TESTED",
+          "carrier_connection": "NOT_TESTED",
+          "two_way_audio": "NOT_TESTED",
+          "two_way_video": "NOT_TESTED",
+          "reconnection": "NOT_TESTED",
+          "dns_routing": "NOT_TESTED",
+          "home_lan_rejected": "NOT_TESTED"
+        },
+        "android": {
+          "owner_connection": "NOT_TESTED",
+          "carrier_connection": "NOT_TESTED",
+          "two_way_audio": "NOT_TESTED",
+          "two_way_video": "NOT_TESTED",
+          "reconnection": "NOT_TESTED",
+          "dns_routing": "NOT_TESTED",
+          "home_lan_rejected": "NOT_TESTED"
+        }
       }
     },
     "pi_alternative": {
@@ -52,13 +74,24 @@
         "rollback_proven": "NOT_TESTED"
       },
       "external": {
-        "owner_connection": "NOT_TESTED",
-        "carrier_connection": "NOT_TESTED",
-        "two_way_audio": "NOT_TESTED",
-        "two_way_video": "NOT_TESTED",
-        "reconnection": "NOT_TESTED",
-        "dns_routing": "NOT_TESTED",
-        "home_lan_rejected": "NOT_TESTED"
+        "ios": {
+          "owner_connection": "NOT_TESTED",
+          "carrier_connection": "NOT_TESTED",
+          "two_way_audio": "NOT_TESTED",
+          "two_way_video": "NOT_TESTED",
+          "reconnection": "NOT_TESTED",
+          "dns_routing": "NOT_TESTED",
+          "home_lan_rejected": "NOT_TESTED"
+        },
+        "android": {
+          "owner_connection": "NOT_TESTED",
+          "carrier_connection": "NOT_TESTED",
+          "two_way_audio": "NOT_TESTED",
+          "two_way_video": "NOT_TESTED",
+          "reconnection": "NOT_TESTED",
+          "dns_routing": "NOT_TESTED",
+          "home_lan_rejected": "NOT_TESTED"
+        }
       }
     }
   }
