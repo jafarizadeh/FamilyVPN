@@ -27,3 +27,6 @@ The private stage now requires a separately provisioned, unprivileged familyvpn-
 
 
 `prepare_external_pilot.py` prepares a separate inactive owner-only pilot on the dedicated Pi, with a dedicated service account, independent 48-hour TLS material, protected profile, source-limited firewall and bounded service unit. It does not start the pilot or change routers. The admission marker is intentionally absent. `pilot_ingress_lab.py` tests the rule template in disposable namespaces without external routes. Complete runtime admission and verify current endpoints before any forwarding; see phase-05-external-pilot.md.
+
+
+`certificate_rotation_lab.py` and `source_independent_auth_lab.py` are non-root, loopback-only engineering tests on the dedicated Pi. They use ephemeral certificates, keys and identities; the tests send ordinary HTTPS probes. `production_client_profile.py` is a pure synthetic candidate renderer for a future owner-controlled DNS hostname and publicly trusted TLS. These are not public deployment scripts. See [production transition labs](../docs/production-transition-labs.md).

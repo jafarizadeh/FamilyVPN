@@ -88,3 +88,11 @@ Phase 01 provides an offline, status-only evidence validator and a proposed back
 - iPhone connected from French 4G; authorized external peer sockets and traffic corroborated by the Pi, and owner confirmed home IPv4 egress.
 - Speedtest with VPN: 24.2/0.94 Mbps, 49 ms idle ping, 1100 ms upload-loaded latency. Without VPN eight minutes later: 11.7/0.26 Mbps, 29 ms idle ping, 6339 ms upload-loaded latency. Not a controlled comparison.
 - Both router forwards disabled, pilot listener and guard stopped, zero remaining pilot connections, dedicated firewall retained; LAN stage healthy. Production service, phone isolation, Android, calls and Iran tests remain open.
+
+
+## Stable-service transition checkpoint
+
+- Closed restricted pilot and preserved private stage. Local Xray TLS rotation/reconnect passed with fresh key, unchanged client trust, negative validation and recovery controls.
+- Revised local source-independence test passed: same valid UUID from two observed loopback sources, invalid UUIDs rejected. First local canary attempt failed and was superseded by the successful HTTPS experiment.
+- Synthetic domain-based Android/iOS renderer and six new offline tests added; actual pinned core accepted both configurations. No DNS account/hostname, public certificate, live production endpoint or automatic WAN update configured.
+- See [production transition labs](production-transition-labs.md).
