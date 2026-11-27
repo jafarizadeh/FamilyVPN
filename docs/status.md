@@ -103,3 +103,10 @@ Phase 01 provides an offline, status-only evidence validator and a proposed back
 - Completed the offline three-level release checklist and strict schema tests. It does not activate a service.
 - The owner deferred all domain purchases until actual intended-carrier performance is acceptable. The first Iran test remains a separate bounded, source-restricted session, not permanent public deployment.
 - See [production readiness](production-readiness.md).
+
+
+## Isolated UDP transport checkpoint
+
+- Xray TLS and verified sing-box passed synthetic echo tests for 160- and 1200-byte payloads, with and without endpoint-added delay and deterministic response drops. A fresh association with the same client worked after a server restart.
+- The first reserved-address attempts were blocked by Xray built-in final rules; the successful experiment preserved that protection and used an isolated synthetic address.
+- No real call, carrier, throughput or mobile kill-switch result is inferred. See [UDP transport experiment](udp-transport-lab.md).
