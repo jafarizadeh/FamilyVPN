@@ -59,3 +59,10 @@ Phase 01 provides an offline, status-only evidence validator and a proposed back
 - sing-box 1.14.5 ARM64 upstream digest verified. Both candidate configs passed core checks, and the real temporary client reached HTTPS and UDP DNS through the existing private TLS stage; wrong trust anchor, hostname and identifier were rejected with positive controls.
 - 62 offline tests pass in normal and optimized Python. No temporary client process or lab directory remained; stage, firewall, guard and SSH remained active. No phone credential distributed, public certificate issued, router forwarding, or mobile acceptance performed.
 - See [Phase 05 preparation](phase-05-mobile-prep.md).
+
+
+## Private owner-phone enrollment checkpoint
+
+- Enrolled independent Android and iOS lab identities, revoked Android, then re-enrolled it with a fresh identifier. The live sequence passed; original and unaffected credentials stayed usable, revoked identity rejected, and final server config contains three authorized clients.
+- Validated both actual profiles using the pinned digest-checked sing-box core. Copied them to authorized Ubuntu private storage outside Git (0700 directory, 0600 files); no secret values logged and no physical-phone import.
+- 68 offline tests pass in both Python modes. Next gate is the actual owner-phone LAN tests, followed by reviewed external deployment and carrier tests. Public certificate and full UCG backup remain outstanding.

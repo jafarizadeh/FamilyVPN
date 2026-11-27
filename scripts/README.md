@@ -21,3 +21,6 @@ The private stage now requires a separately provisioned, unprivileged familyvpn-
 
 
 `mobile_client_profile.py` is a pure renderer of candidate private-stage sing-box profiles, with a single authenticated TLS outbound and no direct fallback. `singbox_interop_lab.py` is a root-only operator test on the dedicated Pi that reads the protected stage profile in place, downloads a pinned and digest-checked upstream ARM64 binary to a temporary directory, and runs loopback-only tests as a non-root user. It checks both candidate configurations and real TCP/UDP interoperability and negative trust/authentication controls; it is not a phone test. Do not export the current stage test credential.
+
+
+`enroll_mobile_lab.py` is a root-only, private-stage maintenance utility for two allowlisted owner-phone lab identities. It performs enroll/revoke operations with protected registry, pre-change config copy, stage restart, positive/negative client probes and attempted rollback. It is not a production credential API. Do not run it concurrently with unrelated service maintenance. Current profiles and protected recovery copies live outside Git. The historical `stage_revocation_lab.py` expects the original one-client state and is no longer suitable for the enrolled stage.
