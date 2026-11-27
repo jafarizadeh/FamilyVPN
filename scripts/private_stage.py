@@ -7,6 +7,7 @@ not enabled at boot. Removal requires a marker; see the Phase 04 review for
 ownership and failure-mode limitations. This script has no dry-run mode.
 """
 import argparse
+import grp
 import ipaddress
 import json
 import os
@@ -20,6 +21,7 @@ P = pathlib.Path("/etc/familyvpn-stage")
 UNIT = pathlib.Path("/etc/systemd/system")
 FIREWALL = "familyvpn-stage-firewall.service"
 SERVICE = "familyvpn-stage.service"
+STAGE_USER = "familyvpn-stage"
 TABLE = "familyvpn_stage"
 XRAY = "/usr/local/bin/xray"
 PORT = 18443
@@ -28,6 +30,30 @@ BLOCKED = ["0.0.0.0/8","10.0.0.0/8","100.64.0.0/10","127.0.0.0/8",
            "169.254.0.0/16","172.16.0.0/12","192.0.0.0/24","192.0.2.0/24",
            "192.168.0.0/16","198.18.0.0/15","198.51.100.0/24","203.0.113.0/24",
            "224.0.0.0/4","240.0.0.0/4"]
+
+def validate_identity(account, group, accounts, groups):
+    """Refuse root, shared identities, interactive accounts and group overlap."""
+    if (account.pw_name != STAGE_USER or type(account.pw_uid) is not int
+            or type(account.pw_gid) is not int or account.pw_uid <= 0
+            or account.pw_gid <= 0 or account.pw_shell not in
+            ("/usr/sbin/nologin", "/sbin/nologin", "/bin/false")
+            or account.pw_dir != "/nonexistent" or group.gr_name != STAGE_USER
+            or group.gr_gid != account.pw_gid
+            or any(n != STAGE_USER for n in group.gr_mem)):
+        raise RuntimeError("Invalid dedicated stage identity")
+    if any(a.pw_name != STAGE_USER and
+           (a.pw_uid == account.pw_uid or a.pw_gid == account.pw_gid) for a in accounts):
+        raise RuntimeError("Stage UID or primary group is shared")
+    if any(g.gr_name != STAGE_USER and
+           (g.gr_gid == account.pw_gid or STAGE_USER in g.gr_mem) for g in groups):
+        raise RuntimeError("Unexpected stage supplementary group or shared GID")
+    return account
+
+
+def stage_account():
+    return validate_identity(pwd.getpwnam(STAGE_USER), grp.getgrnam(STAGE_USER),
+                             pwd.getpwall(), grp.getgrall())
+
 
 def validate_network(listen, subnet, interface):
     """Validate stage inputs without inspecting interfaces or changing the host."""
@@ -152,7 +178,7 @@ def main():
     if run("nft", "list", "table", "inet", TABLE, check=False).returncode == 0:
         raise SystemExit("Stage table already exists; refusing overwrite")
     if run("systemctl", "is-active", "xray", check=False).returncode == 0:
-        raise SystemExit("Existing Xray active; refusing to share its account")
+        raise SystemExit("Existing original Xray active; refusing a concurrent private test")
     if run("ss", "-H", "-lnt", "sport", "=", f":{PORT}").stdout.strip():
         raise SystemExit("Staging port in use")
     trace = run("curl", "--noproxy", "*", "-4", "-fsS", "--max-time", "10",
@@ -160,7 +186,7 @@ def main():
     wan = ipaddress.IPv4Address(next(line[3:] for line in trace.splitlines() if line.startswith("ip=")))
     if not wan.is_global:
         raise SystemExit("Could not establish current public IPv4")
-    user = pwd.getpwnam("xray")
+    user = stage_account()
     os.umask(0o077)
     P.mkdir(mode=0o750)
     os.chown(P, 0, user.pw_gid)
@@ -235,8 +261,8 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-User=xray
-Group=xray
+User={STAGE_USER}
+Group={STAGE_USER}
 Environment=XRAY_LOCATION_ASSET=/usr/local/share/xray
 ExecStartPre={XRAY} run -test -config {P}/config.json
 ExecStart={XRAY} run -config {P}/config.json
@@ -252,7 +278,7 @@ RestrictSUIDSGID=true
 CapabilityBoundingSet=
 AmbientCapabilities=
 """,0o644)
-        run("runuser","-u","xray","--",XRAY,"run","-test","-config",str(P/"config.json"))
+        run("runuser","-u",STAGE_USER,"--",XRAY,"run","-test","-config",str(P/"config.json"))
         run("systemd-analyze","verify",str(UNIT/FIREWALL),str(UNIT/SERVICE))
         run("systemctl","daemon-reload")
         run("systemctl","start",SERVICE)

@@ -133,7 +133,7 @@ def main():
                 "local canary baseline failed")
         print("local_canary_baseline: PASS",flush=True)
         # Exercise the kernel-level policy independently of the proxy.
-        require(run(["runuser","-u","xray","--","curl","--noproxy","*","-fsS","--max-time","3","-o","/dev/null",url]).returncode!=0,
+        require(run(["runuser","-u","familyvpn-stage","--","curl","--noproxy","*","-fsS","--max-time","3","-o","/dev/null",url]).returncode!=0,
                 "service UID reached private canary")
         require(len(hits)==1, "private canary received unexpected traffic")
         print("host_egress_policy_blocks_service_UID_private_IPv4: PASS",flush=True)

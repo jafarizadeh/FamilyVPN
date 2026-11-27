@@ -45,3 +45,10 @@ Phase 01 provides an offline, status-only evidence validator and a proposed back
 
 - Installed the private-stage startup preflight and stop-only timer on the dedicated Pi. A synthetic policy mismatch triggered a real confirmed stage stop while retaining the firewall and SSH. Manual restart required a passing preflight. Guard removal/reinstallation and the subsequent private TCP/UDP tests passed.
 - 52 offline tests pass in normal and optimized Python. Periodic monitoring is not continuous isolation; public deployment and real phone/carrier tests remain pending. No router or stage firewall rules were changed.
+
+
+## Dedicated identity checkpoint
+
+- Migrated the active private stage and its guard to a dedicated non-login account and group. Protected stage backup verified before changes. Original Xray unit/config and current stage credentials preserved.
+- Verified cross-account file isolation, a UID-specific local canary, stage startup/policy guard, authenticated TCP/UDP, concurrent client probes and revocation.
+- 55 offline tests pass in both Python modes. Production endpoint/trust, continuous containment, complete gateway backup and mobile/carrier tests remain open.

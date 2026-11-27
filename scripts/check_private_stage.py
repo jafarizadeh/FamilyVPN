@@ -9,15 +9,14 @@ import ipaddress
 import json
 import os
 from pathlib import Path
-import pwd
 import stat
 import subprocess
 import sys
 
 if __package__:
-    from .private_stage import BLOCKED, PORT, TABLE, validate_network
+    from .private_stage import BLOCKED, PORT, TABLE, STAGE_USER, stage_account, validate_network
 else:
-    from private_stage import BLOCKED, PORT, TABLE, validate_network
+    from private_stage import BLOCKED, PORT, TABLE, STAGE_USER, stage_account, validate_network
 
 
 class AuditError(RuntimeError):
@@ -208,10 +207,19 @@ def protected_json(path):
 
 def audit(addr, lan, *, require_stage_active=True):
     require(os.geteuid() == 0, "root required on dedicated Pi")
-    account = pwd.getpwnam("xray")
-    require(account.pw_uid > 0, "invalid service UID")
+    account = stage_account()
+    identity = command("systemctl", "show", "familyvpn-stage.service", "-p", "User", "-p", "Group")
+    require(set(identity.splitlines()) == {"User=" + STAGE_USER, "Group=" + STAGE_USER},
+            "unexpected service identity")
     if require_stage_active:
         command("systemctl", "is-active", "familyvpn-stage.service")
+        pid = int(command("systemctl", "show", "familyvpn-stage.service", "-p", "MainPID", "--value").strip())
+        require(pid > 0, "missing stage PID")
+        status = Path(f"/proc/{pid}/status").read_text()
+        ids = {k: v.split() for k, sep, v in (line.partition(":") for line in status.splitlines())
+               if sep and k in ("Uid", "Gid")}
+        require(ids == {"Uid": [str(account.pw_uid)] * 4, "Gid": [str(account.pw_gid)] * 4},
+                "stage process credentials differ")
     command("systemctl", "is-active", "familyvpn-stage-firewall.service")
     wan = parse_wan(command("curl", "--noproxy", "*", "--interface", "eth0", "-4",
                             "-fsS", "--max-time", "10", "https://www.cloudflare.com/cdn-cgi/trace"))
@@ -232,7 +240,7 @@ def main(argv=None):
         addr, lan = validate_network(a.listen, a.lan, "eth0")
         audit(addr, lan)
         return 0
-    except (AuditError, ValueError, OSError, KeyError, TypeError, subprocess.SubprocessError):
+    except (RuntimeError, ValueError, OSError, KeyError, TypeError, subprocess.SubprocessError):
         # Suppress raw process/config data, operational IPs and credentials.
         print("ACTIVE_STAGE_POLICY_AND_CURRENT_WAN: FAIL", file=sys.stderr)
         return 1

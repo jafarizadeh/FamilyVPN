@@ -33,6 +33,38 @@ class OfflineTests(unittest.TestCase):
             self.addCleanup(patcher.stop)
 
 
+class DedicatedIdentityTests(OfflineTests):
+    def account(self, name=stage.STAGE_USER, uid=973, gid=974, shell="/usr/sbin/nologin", home="/nonexistent"):
+        return SimpleNamespace(pw_name=name, pw_uid=uid, pw_gid=gid, pw_shell=shell, pw_dir=home)
+
+    def group(self, name=stage.STAGE_USER, gid=974, members=()):
+        return SimpleNamespace(gr_name=name, gr_gid=gid, gr_mem=list(members))
+
+    def test_dedicated_identity(self):
+        a=self.account()
+        g=self.group()
+        self.assertIs(stage.validate_identity(a,g,[a,self.account("xray",999,985)],[g]),a)
+
+    def test_root_or_interactive_identity_is_rejected(self):
+        for a in (self.account(uid=0), self.account(gid=0), self.account(shell="/bin/bash"),
+                  self.account(home="/home/stage"), self.account(name="xray")):
+            with self.subTest(account=a), self.assertRaises(RuntimeError):
+                stage.validate_identity(a,self.group(gid=a.pw_gid),[a],[])
+
+    def test_shared_identity_or_group_rejected(self):
+        a=self.account()
+        g=self.group()
+        for accounts, groups, own_group in (
+            ([a,self.account("other",973,44)], [g], g),
+            ([a,self.account("other",123,974)], [g], g),
+            ([a],[g,self.group("extra",123,[stage.STAGE_USER])],g),
+            ([a],[g,self.group("alias",974)],g),
+            ([a],[g],self.group(members=["other"])),
+        ):
+            with self.subTest(accounts=accounts,groups=groups), self.assertRaises(RuntimeError):
+                stage.validate_identity(a,own_group,accounts,groups)
+
+
 class NetworkValidationTests(OfflineTests):
     def test_rfc1918_ranges_and_allowed_prefix_boundaries(self):
         for prefix in range(24, 31):

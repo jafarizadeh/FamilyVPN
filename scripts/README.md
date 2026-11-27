@@ -15,3 +15,6 @@
 
 
 `guard_private_stage.py` implements a startup preflight and stop-only periodic safety check. `install_stage_guard.py` installs or removes the dedicated systemd units and startup drop-in on the authorized Pi, using the sibling source files. Run only as root with explicit private listen address and LAN; the timer is started but not boot-enabled. Removal stops the stage and keeps its firewall. The guard never repairs rules or restarts the stage. See the Phase 04 documentation for limitations and the required removal order.
+
+
+The private stage now requires a separately provisioned, unprivileged familyvpn-stage system account and primary group. The operator must provision that account on the dedicated Pi before running a fresh deployment; the scripts do not create system accounts. Older deployments require a protected, coordinated migration before using the revised audit or verifier.

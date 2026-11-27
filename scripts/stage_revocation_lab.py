@@ -94,7 +94,7 @@ def atomic_config(path, data, metadata):
             f.write(data);f.flush();os.fsync(f.fileno())
         os.chown(tmp,metadata.st_uid,metadata.st_gid)
         os.chmod(tmp,stat.S_IMODE(metadata.st_mode))
-        run(["runuser","-u","xray","--",X,"run","-test","-config",tmp])
+        run(["runuser","-u","familyvpn-stage","--",X,"run","-test","-config",tmp])
         os.replace(tmp,path)
     finally:
         Path(tmp).unlink(missing_ok=True)

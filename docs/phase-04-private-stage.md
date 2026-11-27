@@ -11,7 +11,7 @@ The 2026-11-27 review used only repository source, synthetic inputs, mocks and t
 - Verification: scripts/verify_private_stage.py, root only, on the dedicated Pi. It reads the protected stage profile, starts temporary loopback SOCKS clients and a canary, and makes internet requests. No real mobile profile is exported. It is not an offline test.
 - Stage and firewall units: familyvpn-stage.service and familyvpn-stage-firewall.service. Unit dependencies order their lifecycle, but do not monitor the actual nftables rules. Work affecting either the shared Xray UID or host firewall requires the stage to be stopped and its exit confirmed first.
 - The temporary private CA is not installed in system trust. Its signing key is removed after signing. The stage certificate expires after 30 days; it is not a public production certificate. Keep the owner-test profile and server key protected; do not share the test profile.
-- The host firewall prototype blocks Xray-UID connections to the listed IPv4 ranges and one observed WAN IPv4, rejects new outbound IPv6 from that UID, and allows established replies. The effect covers every process using that UID; the code does not establish account exclusivity. Client-device DNS and IPv6 traffic are outside this server-side rule set.
+- The host firewall prototype blocks Xray-UID connections to the listed IPv4 ranges and one observed WAN IPv4, rejects new outbound IPv6 from that UID, and allows established replies. The effect covers every process using that UID. The follow-up dedicated-account migration below validates a distinct account and group; it does not establish isolation from an adversarial privileged process. Client-device DNS and IPv6 traffic are outside this server-side rule set.
 
 ## Observed results
 
@@ -87,6 +87,23 @@ Observed private-stage tests:
 All 52 offline tests pass in both regular and optimized Python. This is periodic detection with a stop response, not continuous fail-closed network containment: between checks, on guard execution failure, or on a privileged external modification there may be an exposure window. This does not establish safe operation under actual firewall flush, real WAN change or public/mobile deployment. Do not open a public forward on the strength of these tests. The guard checks selected on-disk Xray policy fields and the actual stage table; it is not proof of all effective system or router policies.
 
 Before removing the whole private stage, remove the guard using the installer with --remove; it leaves the stage stopped and the dedicated firewall intact. Only then use the stage's own reviewed removal procedure. To change the guard, remove and reinstall it in an authorized maintenance window; it is not an unattended updater.
+
+## Dedicated service identity (2026-11-27)
+
+The original prototype used the existing Xray system account. The private stage now requires its own explicitly provisioned system account and group, both named familyvpn-stage. The deployment refuses root UID/GID, interactive shells, a home directory other than /nonexistent, shared primary UID/GID, and supplementary group overlap. The runtime audit also checks the service unit identity and all four UID/GID values of the active main process.
+
+On the dedicated Pi, the operator created the non-login account, kept the existing Xray service and its configuration unchanged, and made a protected local configuration backup before migration. The guard was removed using its existing manifest, Xray exit was confirmed, and its dedicated firewall was stopped before changing the UID matches. Only the private stage unit, its dedicated policy, and the group of its protected files were changed. The stage configuration, client identifier, CA and server certificate/key bytes were preserved. The revised guard was reinstalled and the private service restarted. No router settings were changed.
+
+Observed tests after migration:
+- New service identity and live firewall audit pass; guard timer, stage, firewall and SSH are active. Original Xray remains inactive, with unchanged unit and config.
+- The old Xray account cannot read the new stage config or server key. The stage account cannot read the original Xray config.
+- A local canary is reachable under the old account but rejected under the dedicated stage account.
+- Authenticated TLS/TCP, UDP DNS, invalid-client and wrong-hostname rejection, two parallel client requests and client revocation pass.
+- All 55 offline unit tests pass in both regular and optimized Python.
+
+For a fresh dedicated test Pi, the operator must first provision the named account and private primary group, without creating a home or granting login/administrator access. The deployment code deliberately does not create/delete operating-system accounts. Existing stages using the old identity must be migrated only in an authorized maintenance window after making a protected backup, stopping the guard/stage/firewall in order and validating ownership, the updated UID policy and configuration before restarting.
+
+This closes the shared-account issue for the observed private deployment, not the continuous-isolation, public endpoint inventory or mobile DNS/IPv6 gates. The guard remains periodic and not boot-enabled. No new external forwarding or mobile profile distribution was performed.
 
 ## Remaining deployment gates
 
