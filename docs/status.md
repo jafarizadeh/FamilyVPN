@@ -81,3 +81,10 @@ Phase 01 provides an offline, status-only evidence validator and a proposed back
 - Validated the owner's reported mobile public IPv4 is distinct from the verified home WAN. Prepared a separate inactive TCP 18444 pilot, dedicated service identity, unique credential and independent temporary TLS CA/key. Existing LAN stage unchanged.
 - Generated source-restricted ingress and separate egress/cgroup isolation policy. Validated Xray/nftables/systemd configuration, isolated source allow/deny and rollback, and actual iOS profile syntax with pinned sing-box. Protected owner desktop profile copied.
 - 72 offline tests pass. The pilot is admission-locked and has no listener or router forwarding. Real runtime admission, end-to-end WAN forwarding, cellular connection and call tests remain outstanding.
+
+
+## Restricted French cellular pilot completed
+
+- iPhone connected from French 4G; authorized external peer sockets and traffic corroborated by the Pi, and owner confirmed home IPv4 egress.
+- Speedtest with VPN: 24.2/0.94 Mbps, 49 ms idle ping, 1100 ms upload-loaded latency. Without VPN eight minutes later: 11.7/0.26 Mbps, 29 ms idle ping, 6339 ms upload-loaded latency. Not a controlled comparison.
+- Both router forwards disabled, pilot listener and guard stopped, zero remaining pilot connections, dedicated firewall retained; LAN stage healthy. Production service, phone isolation, Android, calls and Iran tests remain open.
