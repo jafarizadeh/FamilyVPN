@@ -110,3 +110,10 @@ Phase 01 provides an offline, status-only evidence validator and a proposed back
 - Xray TLS and verified sing-box passed synthetic echo tests for 160- and 1200-byte payloads, with and without endpoint-added delay and deterministic response drops. A fresh association with the same client worked after a server restart.
 - The first reserved-address attempts were blocked by Xray built-in final rules; the successful experiment preserved that protection and used an isolated synthetic address.
 - No real call, carrier, throughput or mobile kill-switch result is inferred. See [UDP transport experiment](udp-transport-lab.md).
+
+
+## Independent family trial bundle
+
+- Pure Android/iOS trial bundle, independent from prior owner credentials/profiles; six new focused tests.
+- Actual Xray + sing-box + source-restricted nftables tested in isolated veth namespaces. Valid profile worked; wrong ID, wrong CA, wrong source, private and current-WAN canaries were rejected with positive controls. No real mobile or WAN claim.
+- Both pilot forwards closed; LAN stage healthy; new bundle not deployed. See [integration laboratory](family-trial-integration.md).
