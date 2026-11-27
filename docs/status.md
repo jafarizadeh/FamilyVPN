@@ -123,3 +123,8 @@ Phase 01 provides an offline, status-only evidence validator and a proposed back
 - Astra Max completed the runtime review and 28 initial characterization/control tests. The operator addressed marker write/removal failure paths, added a bound expiring one-use authorization record for fresh Android/iOS trials, expanded stop verification and tightened read-only effective checks.
 - 130 offline tests pass with and without Python optimization. Root-owned runtime code only was safely updated on the Pi with verified rollback backup; old v1 pilot admission is now refused by the updated operator path. The current service remains stopped, both forwards closed, private stage healthy. No fresh real trial configuration is installed.
 - Next useful evidence requires a willing real handset on the intended Iranian carrier, the platform and fresh public source IPv4, then a short controlled trial with fresh materials and verified router closure. See [review and remediation](family-trial-review.md).
+
+## ByNet product direction
+
+- Owner selected the dedicated ByNet Android/iOS application as the final product; standard clients remain the testing and fallback path. The custom client should integrate a maintained engine rather than invent a protocol.
+- Transport performance and actual intended-carrier calls remain the priority. Domain purchase and app implementation remain deferred until acceptable evidence; repository/deployment names are unchanged.
