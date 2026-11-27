@@ -96,3 +96,10 @@ Phase 01 provides an offline, status-only evidence validator and a proposed back
 - Revised local source-independence test passed: same valid UUID from two observed loopback sources, invalid UUIDs rejected. First local canary attempt failed and was superseded by the successful HTTPS experiment.
 - Synthetic domain-based Android/iOS renderer and six new offline tests added; actual pinned core accepted both configurations. No DNS account/hostname, public certificate, live production endpoint or automatic WAN update configured.
 - See [production transition labs](production-transition-labs.md).
+
+
+## Release evidence checkpoint
+
+- Completed the offline three-level release checklist and strict schema tests. It does not activate a service.
+- The owner deferred all domain purchases until actual intended-carrier performance is acceptable. The first Iran test remains a separate bounded, source-restricted session, not permanent public deployment.
+- See [production readiness](production-readiness.md).
