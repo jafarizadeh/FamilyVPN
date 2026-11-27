@@ -20,10 +20,14 @@ if __package__:
     from . import prepare_external_pilot as pilot
     from . import check_private_stage as audit
     from . import private_stage as stage
+    from . import family_trial_bundle as bundle
+    from . import family_trial_session as session
 else:
     import prepare_external_pilot as pilot
     import check_private_stage as audit
     import private_stage as stage
+    import family_trial_bundle as bundle
+    import family_trial_session as session
 
 
 def need(v, msg):
@@ -40,22 +44,27 @@ def cmd(*args, allowed=(0,), timeout=15):
 
 def properties(unit, *keys):
     lines = cmd("systemctl", "show", unit, *sum((["-p", k] for k in keys), [])).splitlines()
-    result = dict(x.split("=", 1) for x in lines if "=" in x)
+    result = {}
+    for line in lines:
+        k,sep,v=line.partition("=")
+        need(sep and k in keys and k not in result,"Invalid unit properties")
+        result[k]=v
     need(set(result) == set(keys), "Incomplete unit properties")
     return result
 
 
 def normalized_live_policy(data):
-    need(isinstance(data, dict) and set(data) == {"nftables"}, "Invalid nftables document")
+    need(isinstance(data, dict) and set(data) == {"nftables"} and isinstance(data["nftables"],list), "Invalid nftables document")
     seen_meta = False
     table = False
     chains = set()
     rules = {"input": [], "output": []}
     for obj in data["nftables"]:
-        need(len(obj) == 1, "Invalid nftables object")
+        need(isinstance(obj,dict) and len(obj) == 1, "Invalid nftables object")
         k, body = next(iter(obj.items()))
+        need(isinstance(body,dict),"Invalid nftables body")
         if k == "metainfo":
-            need(not seen_meta and body.get("json_schema_version") == 1, "Invalid metadata")
+            need(not seen_meta and type(body.get("json_schema_version")) is int and body["json_schema_version"] == 1, "Invalid metadata")
             seen_meta = True
             continue
         b = {k: v for k, v in body.items() if k != "handle"}
@@ -99,10 +108,6 @@ def expected_policy(addr, wan, source, uid):
 def check():
     need(os.geteuid()==0,"Root required")
     root=pilot.BASE
-    need(pilot.protected(root/"marker",0o600)==b"familyvpn-pilot-prepared-v1\n","Invalid marker")
-    a=json.loads(pilot.protected(root/"admission.json",0o600))
-    need(set(a)=={"listen","lan","wan","source","port"} and a["port"]==pilot.PORT,"Invalid admission")
-    addr,lan,wan,source=pilot.validate_endpoints(a["listen"],a["lan"],a["wan"],a["source"])
     account=pwd.getpwnam(pilot.USER); group=grp.getgrnam(pilot.USER)
     need(account.pw_uid>0 and account.pw_gid>0 and account.pw_gid==group.gr_gid and
          account.pw_shell=="/usr/sbin/nologin" and account.pw_dir=="/nonexistent" and
@@ -113,6 +118,14 @@ def check():
     need(not root.is_symlink() and stat.S_ISDIR(root.lstat().st_mode) and root.stat().st_uid==0
          and root.stat().st_gid==account.pw_gid and stat.S_IMODE(root.stat().st_mode)==0o750,
          "Unsafe pilot directory")
+    a=session.read_json(root/"admission.json")
+    fields={"listen","lan","wan","source","port"}
+    need(isinstance(a,dict) and set(a) in (fields,fields|{"platform"})
+         and type(a["port"]) is int and a["port"]==pilot.PORT,"Invalid admission")
+    fresh="platform" in a
+    marker_value=b"familyvpn-pilot-prepared-v2\n" if fresh else b"familyvpn-pilot-prepared-v1\n"
+    need(pilot.protected(root/"marker",0o600)==marker_value,"Invalid marker")
+    addr,lan,wan,source=pilot.validate_endpoints(a["listen"],a["lan"],a["wan"],a["source"])
     trace=cmd("curl","--noproxy","*","--interface","eth0","-4","-fsS","--max-time","8",
               "https://www.cloudflare.com/cdn-cgi/trace")
     need(audit.parse_wan(trace)==wan,"WAN changed")
@@ -124,27 +137,42 @@ def check():
     config=json.loads(pilot.protected(root/"config.json",0o640))
     orig=json.loads(pilot.protected(stage.P/"config.json",0o640))
     ident=config["inbounds"][0]["settings"]["clients"][0]["id"]
-    need(config==pilot.render_config(orig,addr,blocked,ident),"Pilot Xray config differs")
-    local_phone=json.loads(pilot.protected(Path("/var/lib/familyvpn-mobile-lab/owner-ios.json"),0o600))
     ca=pilot.protected(root/"ca.crt",0o640).decode()
-    phone=json.loads(pilot.protected(root/"owner-ios.json",0o600))
-    need(phone==pilot.render_phone(local_phone,wan,ident,ca),"Pilot phone config differs")
+    if fresh:
+        old_ids=[x["id"] for x in orig["inbounds"][0]["settings"]["clients"]]
+        expected=bundle.render(str(addr),str(lan),str(wan),str(source),account.pw_uid,
+                               ident,ca,platform=a["platform"],previous_ids=old_ids)
+        phone=json.loads(pilot.protected(root/"device.json",0o600))
+        need(a==expected["admission"] and config==expected["config"] and
+             phone==expected["profile"],"Independent trial materials differ")
+        session.verify(root,pilot.UNIT)
+    else:
+        need(config==pilot.render_config(orig,addr,blocked,ident),"Pilot Xray config differs")
+        local_phone=json.loads(pilot.protected(Path("/var/lib/familyvpn-mobile-lab/owner-ios.json"),0o600))
+        phone=json.loads(pilot.protected(root/"owner-ios.json",0o600))
+        need(phone==pilot.render_phone(local_phone,wan,ident,ca),"Pilot phone config differs")
     for n in ("server.crt","server.key","ca.crt","config.json"):
         s=(root/n).lstat()
         need(s.st_gid==account.pw_gid,"Unexpected pilot file group")
     cmd("openssl","verify","-CAfile",str(root/"ca.crt"),"-verify_hostname",
         pilot.CERT_NAME,str(root/"server.crt"))
     cmd("openssl","x509","-in",str(root/"server.crt"),"-checkend","3600","-noout")
+    need(cmd("openssl","pkey","-in",str(root/"server.key"),"-pubout")==
+         cmd("openssl","x509","-in",str(root/"server.crt"),"-pubkey","-noout"),
+         "Pilot certificate and key do not match")
+    cmd("openssl","x509","-in",str(root/"ca.crt"),"-checkend","3600","-noout")
     fw,svc=pilot.render_units(blocked)
     need(pilot.protected(pilot.UNIT/pilot.SERVICE,0o644).decode()==svc and
          pilot.protected(pilot.UNIT/pilot.FIREWALL,0o644).decode()==fw,"Unit files changed")
     keys=("User","Group","NoNewPrivileges","Restart","RuntimeMaxUSec","IPAddressDeny",
-          "IPAddressAllow","RestrictNetworkInterfaces","FragmentPath","DropInPaths","Requires","BindsTo")
+          "IPAddressAllow","RestrictNetworkInterfaces","FragmentPath","DropInPaths","Requires","BindsTo",
+          "LoadState","UnitFileState","NeedDaemonReload")
     values=properties(pilot.SERVICE,*keys)
     need(all(values[k]==v for k,v in {
          "User":pilot.USER,"Group":pilot.USER,"NoNewPrivileges":"yes","Restart":"no",
          "RuntimeMaxUSec":"20min","IPAddressAllow":"","RestrictNetworkInterfaces":"eth0",
-         "FragmentPath":str(pilot.UNIT/pilot.SERVICE),"DropInPaths":""}.items()),"Effective unit differs")
+         "FragmentPath":str(pilot.UNIT/pilot.SERVICE),"DropInPaths":"",
+         "LoadState":"loaded","UnitFileState":"static","NeedDaemonReload":"no"}.items()),"Effective unit differs")
     need(set(values["IPAddressDeny"].split())==set(blocked+["::/0"]) and
          pilot.FIREWALL in values["Requires"].split() and pilot.FIREWALL in values["BindsTo"].split(),
          "Effective unit isolation differs")
@@ -152,7 +180,8 @@ def check():
     need(fw_state=={"ActiveState":"active","FragmentPath":str(pilot.UNIT/pilot.FIREWALL),
                     "DropInPaths":""},"Firewall unit unavailable")
     live=json.loads(cmd("nft","-j","-s","list","table","inet",pilot.TABLE))
-    need(normalized_live_policy(live)==expected_policy(addr,wan,source,account.pw_uid),
+    need(json.dumps(normalized_live_policy(live),sort_keys=True)==
+         json.dumps(expected_policy(addr,wan,source,account.pw_uid),sort_keys=True),
          "Live firewall differs")
     cmd("systemctl","is-active","familyvpn-stage","familyvpn-stage-firewall",
         "familyvpn-stage-guard.timer","ssh")
@@ -177,9 +206,24 @@ def verify_listener(addr,account):
 
 def stop():
     cmd("systemctl","stop",pilot.SERVICE,timeout=60)
-    v=properties(pilot.SERVICE,"ActiveState","MainPID")
+    v=properties(pilot.SERVICE,"ActiveState","MainPID","ControlPID")
     need(v["ActiveState"] in ("inactive","failed") and v["MainPID"]=="0" and
-         not cmd("ss","-H","-lnt","sport","=",":"+str(pilot.PORT)).strip(),"Pilot stop unconfirmed")
+         v["ControlPID"]=="0" and
+         not cmd("ss","-H","-lnt","sport","=",":"+str(pilot.PORT)).strip() and
+         not cmd("ss","-H","-tn","state","established","sport","=",":"+str(pilot.PORT)).strip(),
+         "Pilot stop unconfirmed")
+
+
+def claim_fresh_trial():
+    a=session.read_json(pilot.BASE/"admission.json")
+    need(isinstance(a,dict) and a.get("platform") in ("ios","android"),
+         "Closed legacy pilot cannot be reused")
+    session.claim(pilot.BASE,pilot.UNIT)
+
+
+def clear_owned_marker(marker):
+    marker.unlink(missing_ok=True)
+    need(not marker.exists() and not marker.is_symlink(),"Pilot admission removal unconfirmed")
 
 
 def admit():
@@ -188,18 +232,35 @@ def admit():
     need(not cmd("ss","-H","-lnt","sport","=",":"+str(pilot.PORT)).strip(),"Pilot port occupied")
     cmd("runuser","-u",pilot.USER,"--",stage.XRAY,"run","-test","-config",str(pilot.BASE/"config.json"))
     marker=pilot.BASE/"admitted"
+    if marker.exists() or marker.is_symlink():
+        raise FileExistsError("Pre-existing pilot admission marker")
+    # Consume before creating a marker or starting. A failed trial must be
+    # re-provisioned; old owner-only v1 configurations remain read-only.
+    claim_fresh_trial()
     fd=os.open(marker,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600)
-    with os.fdopen(fd,"w") as f:f.write("single pilot admission\n")
+    start_attempted=False
     try:
+        try:
+            message=b"single pilot admission\n"
+            need(os.write(fd,message)==len(message),"Incomplete pilot admission marker")
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+        start_attempted=True
         cmd("systemctl","start",pilot.SERVICE,timeout=60)
         verify_listener(addr,account)
         check()
-        print("PILOT_RUNTIME_ADMITTED_AND_LISTENING",flush=True)
+        clear_owned_marker(marker)
     except BaseException:
-        stop()
+        # Try removal even if writing or the subsequent start failed. Never
+        # skip the stop attempt because removal failed. O_EXCL means only the
+        # marker we created is removed.
+        try:
+            clear_owned_marker(marker)
+        finally:
+            if start_attempted:stop()
         raise
-    finally:
-        marker.unlink(missing_ok=True)
+    print("PILOT_RUNTIME_ADMITTED_AND_LISTENING",flush=True)
     print("SINGLE_USE_ADMISSION_REMOVED",flush=True)
 
 
