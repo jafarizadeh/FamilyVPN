@@ -24,3 +24,6 @@ The private stage now requires a separately provisioned, unprivileged familyvpn-
 
 
 `enroll_mobile_lab.py` is a root-only, private-stage maintenance utility for two allowlisted owner-phone lab identities. It performs enroll/revoke operations with protected registry, pre-change config copy, stage restart, positive/negative client probes and attempted rollback. It is not a production credential API. Do not run it concurrently with unrelated service maintenance. Current profiles and protected recovery copies live outside Git. The historical `stage_revocation_lab.py` expects the original one-client state and is no longer suitable for the enrolled stage.
+
+
+`prepare_external_pilot.py` prepares a separate inactive owner-only pilot on the dedicated Pi, with a dedicated service account, independent 48-hour TLS material, protected profile, source-limited firewall and bounded service unit. It does not start the pilot or change routers. The admission marker is intentionally absent. `pilot_ingress_lab.py` tests the rule template in disposable namespaces without external routes. Complete runtime admission and verify current endpoints before any forwarding; see phase-05-external-pilot.md.

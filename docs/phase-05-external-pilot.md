@@ -25,3 +25,16 @@ The private CA remains confined to the client profile and is not installed devic
 
 Reference for UCG source-specific forwarding: https://help.ui.com/hc/en-us/articles/235723207-UniFi-Gateway-Port-Forwarding
 Reference for service IP filtering: https://www.freedesktop.org/software/systemd/man/257/systemd.resource-control.html
+
+
+## Separate restricted pilot preparation (2026-11-27)
+
+The owner supplied a current French mobile public IPv4. It was confirmed to be a valid global unicast address different from the independently verified home WAN IPv4. The actual source and home address are not stored in Git.
+
+The dedicated Pi now has a separate, inactive pilot configuration on TCP 18444. It uses its own non-login system account, unique client UUID, separate private CA/server key and 48-hour certificate. The original LAN stage and phone profile were preserved. The pilot unit has a 20-minute maximum runtime, no restart, no boot enablement, and an admission marker condition that has deliberately not been satisfied. Its prepared nftables rules allow only the chosen source on Ethernet and drop other access to the port. Dedicated UID egress rules and independent service cgroup restrictions deny private IPv4, IPv6 and the observed home WAN, and prohibit Wi-Fi routing. The firewall is designed to remain after a normal pilot service stop.
+
+Xray config validation, nftables syntax validation, systemd unit verification and exact return-route/current-WAN checks succeeded. A disposable veth/namespace lab using synthetic addresses without default routes verified that the generated ingress rule accepts the allowlisted source, rejects the other source and preserves positive controls; deletion and namespace cleanup passed. The actual phone config was accepted by the pinned digest-checked sing-box 1.14.5 checker. A protected copy was created on the owner's Ubuntu desktop and in the private mobile-test folder as owner-ios-pilot.json. No operational endpoints, UUID, certificates or key contents were printed or committed.
+
+No router rule was changed; the pilot service and its firewall unit remain inactive, the pilot port has no listener, and the admission marker does not exist. The live LAN stage, SSH, firewall and guard remain active. The earlier external candidate using the LAN credential is superseded for this pilot; do not use it.
+
+Before opening either forward, implement and verify runtime admission against fresh home/source address, applied firewall policy and service identity; verify the intended return path and bounded shutdown/cleanup. The proposed UCG rule must be limited to the observed mobile source and TCP 18444, forwarding to Flint's reserved WAN address, and Flint must forward the same source and port to the dedicated Pi. The supported UCG UI path is Policy Engine > Port Forwarding (see vendor reference above); exact form fields depend on installed Network version. Do not save any rule until the Pi admission checks are complete. The current prepared configuration is not an external connectivity result. Public CA issuance, continuous change handling and phone DNS/isolation remain production gates.

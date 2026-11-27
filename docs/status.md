@@ -74,3 +74,10 @@ Phase 01 provides an offline, status-only evidence validator and a proposed back
 - Fresh full UniFi OS backup copied and SHA-256 verified, protected outside Git. No restore performed.
 - Temporary systemd cgroup IP-filter tests passed for private IPv4/IPv6 canaries and public HTTPS; additional Flint private TCP positive/negative controls passed. No live stage or router rule changed.
 - A separate protected external iOS candidate was created with verified current WAN endpoint; only endpoint changed. It is not yet reachable externally. Next gate: obtain current owner mobile source IPv4 and review/test the restricted external-only stage and forwarding lifecycle. See phase-05-external-pilot.md.
+
+
+## Restricted external pilot preparation checkpoint
+
+- Validated the owner's reported mobile public IPv4 is distinct from the verified home WAN. Prepared a separate inactive TCP 18444 pilot, dedicated service identity, unique credential and independent temporary TLS CA/key. Existing LAN stage unchanged.
+- Generated source-restricted ingress and separate egress/cgroup isolation policy. Validated Xray/nftables/systemd configuration, isolated source allow/deny and rollback, and actual iOS profile syntax with pinned sing-box. Protected owner desktop profile copied.
+- 72 offline tests pass. The pilot is admission-locked and has no listener or router forwarding. Real runtime admission, end-to-end WAN forwarding, cellular connection and call tests remain outstanding.
