@@ -66,3 +66,11 @@ Phase 01 provides an offline, status-only evidence validator and a proposed back
 - Enrolled independent Android and iOS lab identities, revoked Android, then re-enrolled it with a fresh identifier. The live sequence passed; original and unaffected credentials stayed usable, revoked identity rejected, and final server config contains three authorized clients.
 - Validated both actual profiles using the pinned digest-checked sing-box core. Copied them to authorized Ubuntu private storage outside Git (0700 directory, 0600 files); no secret values logged and no physical-phone import.
 - 68 offline tests pass in both Python modes. Next gate is the actual owner-phone LAN tests, followed by reviewed external deployment and carrier tests. Public certificate and full UCG backup remain outstanding.
+
+
+## Owner iOS and external-pilot preparation checkpoint
+
+- Owner iOS private LAN tunnel, Safari, YouTube and Telegram worked; app snapshot showed 205 MB download, 7.3 MB upload and 5:18 connection duration. Server-side TCP observations corroborated traffic. WhatsApp calls, phone leakage/isolation, Android and external carrier acceptance remain untested.
+- Fresh full UniFi OS backup copied and SHA-256 verified, protected outside Git. No restore performed.
+- Temporary systemd cgroup IP-filter tests passed for private IPv4/IPv6 canaries and public HTTPS; additional Flint private TCP positive/negative controls passed. No live stage or router rule changed.
+- A separate protected external iOS candidate was created with verified current WAN endpoint; only endpoint changed. It is not yet reachable externally. Next gate: obtain current owner mobile source IPv4 and review/test the restricted external-only stage and forwarding lifecycle. See phase-05-external-pilot.md.
