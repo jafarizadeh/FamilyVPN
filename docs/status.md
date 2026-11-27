@@ -52,3 +52,10 @@ Phase 01 provides an offline, status-only evidence validator and a proposed back
 - Migrated the active private stage and its guard to a dedicated non-login account and group. Protected stage backup verified before changes. Original Xray unit/config and current stage credentials preserved.
 - Verified cross-account file isolation, a UID-specific local canary, stage startup/policy guard, authenticated TCP/UDP, concurrent client probes and revocation.
 - 55 offline tests pass in both Python modes. Production endpoint/trust, continuous containment, complete gateway backup and mobile/carrier tests remain open.
+
+
+## Mobile client preparation checkpoint
+
+- sing-box 1.14.5 ARM64 upstream digest verified. Both candidate configs passed core checks, and the real temporary client reached HTTPS and UDP DNS through the existing private TLS stage; wrong trust anchor, hostname and identifier were rejected with positive controls.
+- 62 offline tests pass in normal and optimized Python. No temporary client process or lab directory remained; stage, firewall, guard and SSH remained active. No phone credential distributed, public certificate issued, router forwarding, or mobile acceptance performed.
+- See [Phase 05 preparation](phase-05-mobile-prep.md).

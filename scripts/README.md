@@ -18,3 +18,6 @@
 
 
 The private stage now requires a separately provisioned, unprivileged familyvpn-stage system account and primary group. The operator must provision that account on the dedicated Pi before running a fresh deployment; the scripts do not create system accounts. Older deployments require a protected, coordinated migration before using the revised audit or verifier.
+
+
+`mobile_client_profile.py` is a pure renderer of candidate private-stage sing-box profiles, with a single authenticated TLS outbound and no direct fallback. `singbox_interop_lab.py` is a root-only operator test on the dedicated Pi that reads the protected stage profile in place, downloads a pinned and digest-checked upstream ARM64 binary to a temporary directory, and runs loopback-only tests as a non-root user. It checks both candidate configurations and real TCP/UDP interoperability and negative trust/authentication controls; it is not a phone test. Do not export the current stage test credential.
