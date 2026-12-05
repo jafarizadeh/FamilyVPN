@@ -1,0 +1,1 @@
+ByNet is an independent mobile client. The embedded sing-box library is provided by SagerNet under GPL-3.0-or-later with its upstream notice. See mobile/LICENSE and COPYING. QR scanning uses ZXing Android Embedded by JourneyApps and ZXing Core, both under Apache License 2.0. See APACHE-2.0. Upstream names identify components and do not imply endorsement.

@@ -1,0 +1,12 @@
+# Candidate: not installed on the home network.
+[Unit]
+Description=Run ByNet external HTTPS probe every 15 minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=15min
+AccuracySec=30s
+Unit=bynet-external-probe.service
+
+[Install]
+WantedBy=timers.target

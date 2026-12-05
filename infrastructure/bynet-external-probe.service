@@ -1,0 +1,27 @@
+# Candidate: install only on an independently approved external Linux host.
+[Unit]
+Description=ByNet external HTTPS boundary probe
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+EnvironmentFile=/etc/bynet-external-probe.conf
+ExecStart=/usr/bin/python3 -I -B /opt/bynet-external-probe/bynet_external_probe.py --host ${BYNET_HOST}
+TimeoutStartSec=55s
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+MemoryMax=128M
+TasksMax=12
+LimitCORE=0

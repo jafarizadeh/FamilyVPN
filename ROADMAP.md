@@ -30,3 +30,24 @@ Status labels: VERIFIED, READY, IN PROGRESS, BLOCKED, NOT STARTED, PLANNED. A st
 - After transport acceptance, implement the private administration and user-policy layer, then a small dedicated client MVP (secure enrollment, connection/disconnection, status, reconnect, remaining validity/traffic when applicable). Evaluate device-bound enrollment and platform distribution, engine licensing and security before release.
 - Prefer high usable bandwidth for family users; verify real tunnel capacity before selecting limits, and preserve home-network isolation and fair access.
 - Keep the existing repository name and working deployments unchanged until a separate reviewed migration is needed. No domain registration is authorized by this decision.
+
+## Current owner direction — 2026-12-03
+
+The current implementation workstream is documented in [bynet-development.md](docs/bynet-development.md). Development may proceed autonomously in an isolated worktree while the current trial remains available. The next deliverable is a functional private web administration and user subscription portal, backed by persistent server-side policy enforcement. Mobile traffic continues through maintained sing-box clients for this release. Native Android feasibility work is retained; iOS signing/build requires unavailable macOS/developer infrastructure and is deferred. Domain purchase is not a prerequisite for local development. No public deployment or successful external acceptance is implied by these decisions.
+
+## Infrastructure progress — 2026-12-04
+
+| Workstream | Latest evidence | Remaining gate |
+|---|---|---|
+| Domain / HTTPS | Public portal and local TLS/authorization probes passed; owner reported portal access before and after reboot | Independent continuous external probe and authenticated mobile tunnel |
+| Startup / recovery | Reboot and automatic service recovery passed after correcting the stored firewall command | Cold boot with new WAN observer ordering; actual power loss |
+| WAN guard | Installed, periodic refresh verified; synthetic address-change and DNS-lag tests passed | Actual WAN change and independent reachability |
+| Accounting | Admission fencing and conservative recovery deployed; real synthetic process-kill tests passed on target | Unrecorded in-memory traffic cannot be exactly reconstructed; real power-loss validation |
+| Monitoring | Activity history deployed; contention fix and external probe candidate verified | Independent monitoring host and notification channel |
+| Backups | Local SQLite backup/restore passed; off-Pi destination and owner key ready; encrypted transfer/retention candidates tested | Operational encrypted export, owner restore acceptance and daily scheduling |
+| Mobile / performance | Maintained-client workflow and Android feasibility retained | Independent Android/iOS/carrier and 20-device capacity tests |
+
+Refer to the latest dated checkpoint records rather than treating historical
+phase descriptions as the current deployed state. Keep the legacy trial,
+operational profiles, real private addresses, keys and database copies outside
+Git. Do not claim production acceptance without the outstanding tests.

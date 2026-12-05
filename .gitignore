@@ -22,3 +22,16 @@ __pycache__/
 build/
 dist/
 .DS_Store
+
+# Local-only development reviews and rendered operational artifacts
+.accounting-review/
+.bynet-bandwidth-review/
+.bynet-direction-review/
+/scripts/bynet_public_lan_route.sh
+*.gpg
+*.asc
+*.rev
+recipient.json
+recipient-public.asc
+recovery-keyring/
+offdevice-backup/

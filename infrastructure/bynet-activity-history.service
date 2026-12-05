@@ -1,0 +1,47 @@
+# Reviewed development template only: operator must verify paths and permissions.
+[Unit]
+Description=ByNet private read-only activity history observation
+
+[Service]
+Type=oneshot
+User=bynet
+Group=bynet
+ExecStart=/usr/bin/python3 -I -B /opt/bynet-activity-history/bynet_activity_history.py --source /var/lib/bynet/state/state.sqlite3 --history /var/lib/bynet-activity-history/history.sqlite3
+StateDirectory=bynet-activity-history
+StateDirectoryMode=0700
+UMask=0077
+TimeoutStartSec=20s
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=bynet-activity-history
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+ReadOnlyPaths=/var/lib/bynet
+InaccessiblePaths=-/var/lib/bynet/state/admin.token -/var/lib/bynet/config -/var/lib/bynet/enrollment -/var/lib/bynet-ingress -/var/lib/bynet-acme -/var/lib/bynet-public-tls -/var/lib/bynet-gateway-tls
+ReadWritePaths=/var/lib/bynet-activity-history
+PrivateNetwork=yes
+IPAddressDeny=any
+RestrictAddressFamilies=AF_UNIX
+SystemCallFilter=@system-service
+SystemCallFilter=~@network-io
+SystemCallErrorNumber=EPERM
+PrivateDevices=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+MemoryMax=128M
+TasksMax=8
+LimitCORE=0

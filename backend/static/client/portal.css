@@ -1,0 +1,90 @@
+@font-face{font-family:"Vazirmatn";src:url("/app/vazirmatn-regular.woff2") format("woff2");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:"Vazirmatn";src:url("/app/vazirmatn-semibold.woff2") format("woff2");font-style:normal;font-weight:600;font-display:swap}
+@font-face{font-family:"Vazirmatn";src:url("/app/vazirmatn-bold.woff2") format("woff2");font-style:normal;font-weight:700;font-display:swap}
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{color-scheme:light;--ink:#172e28;--mute:#52685f;--green:#124c3b;--stroke:#cfdbd0;--paper:#fbfcf8;--accent:#d3f0a3;color:var(--ink);background:#f4f6ef;font:16px/1.7 "Vazirmatn",Tahoma,Arial,sans-serif}
+body{margin:0} header{background:var(--paper);border-bottom:1px solid var(--stroke)}
+.frame{width:min(1020px,calc(100% - 3rem));margin-inline:auto}.bar,.heading,.account-top,.dialog-top,.fresh,.actions,.alternatives{display:flex;align-items:center;justify-content:space-between;gap:.8rem}
+.bar{min-height:74px}.brand{display:inline-flex;align-items:center;gap:.5rem;font:700 1.65rem/1 "Vazirmatn",Arial,sans-serif;letter-spacing:-.06em}.brand img{border-radius:10px}
+h1,h2,p,dl,dd{margin:0} h1{font-size:clamp(2rem,4vw,3rem);line-height:1.28;letter-spacing:-.04em}h2{font-size:1.18rem;line-height:1.45}
+.heading{margin-block:2.1rem 1.4rem;align-items:end}.eyebrow{font-size:.87rem;font-weight:650;color:var(--mute);margin-block-end:.34rem}
+button,input{font:inherit}button{border:1px solid #acbfb3;border-radius:9px;min-height:44px;background:var(--paper);color:var(--ink);font-weight:620;padding:.55rem .95rem;cursor:pointer}
+button:hover:enabled{background:#e5eee1}button:disabled{opacity:.48;cursor:default}
+.primary{color:white;background:var(--green);border-color:var(--green)}.primary:hover:enabled{background:#0b3e2e}.chip{font-size:.88rem}.quiet{background:transparent;color:var(--green);border-color:transparent;padding:.42rem .6rem}
+:focus-visible{outline:3px solid #4976b0;outline-offset:3px}.layout{display:grid;grid-template-columns:1.25fr 1fr;gap:1.35rem;margin-block-end:3rem}.layout>div{min-width:0}
+.card,.account{padding:clamp(1.15rem,3vw,2rem);border-radius:18px;border:1px solid var(--stroke);background:var(--paper)}.card+.card{margin-block-start:1rem}
+.account{isolation:isolate;position:relative;overflow:hidden;background:var(--green);color:white;border-color:var(--green)}
+.account::before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(ellipse at 100% 0%,#81ac731f,transparent 68%);pointer-events:none}
+.badge{font-size:.78rem;border:1px solid #739382;color:#f0f9dc;border-radius:99px;background:#224f3f;padding:.12rem .65rem}
+.total{display:block;font-size:clamp(2.15rem,4.5vw,3.35rem);line-height:1.28;letter-spacing:normal;margin-block:1rem .35rem;font-variant-numeric:tabular-nums}
+.account p,.account dt{color:#d7e6d9}.account dt{font-size:.85rem}.account :is(#accountingNote,#timeNote){margin-block:1rem .5rem;border-inline-start:3px solid #e8c66c;padding-inline-start:.75rem;color:#fff4cc;font-size:.92rem}.account dd{font-size:1.03rem;font-weight:650;overflow-wrap:anywhere}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;border-block-start:1px solid #648675;padding-block-start:.9rem;margin-block-start:1.55rem}
+progress{display:block;width:100%;height:.5rem;margin-block-start:1rem;accent-color:var(--accent);border:0;border-radius:8px;overflow:hidden;background:#50785f} progress::-webkit-progress-bar{background:#50785f}progress::-webkit-progress-value{background:var(--accent)}progress::-moz-progress-bar{background:var(--accent)}
+.fresh{color:var(--mute);font-size:.85rem;margin:.5rem .1rem 1rem;min-height:32px}.fresh button{min-height:36px}
+.card p,dialog p{margin-block:.55rem 1rem;color:var(--mute)}.card form{display:grid;gap:.55rem;margin-block-start:1rem}.card label{font-size:.9rem;font-weight:650}
+input:not([type=file]){min-width:0;width:100%;background:white;color:var(--ink);border:1px solid #aebfb2;border-radius:9px;padding:.7rem .8rem}
+.actions,.alternatives{flex-wrap:wrap;justify-content:flex-start}.actions button,.alternatives button{flex:1 1 auto}.alternatives{margin-block:.65rem}
+.card .note{font-size:.88rem;margin-block:.9rem 0}.card:where(details){padding-block:1rem}summary{cursor:pointer;font-weight:650;min-height:24px}ol,ul{padding-inline-start:1.35rem;margin-block-end:0}li{margin-block:.55rem}
+#feedback{border-inline-start:3px solid #ab7830;background:#fff2da;border-radius:7px;padding:.65rem 1rem;margin-block-end:1rem}
+dialog{max-width:min(420px,calc(100% - 2rem));width:100%;color:var(--ink);border:1px solid var(--stroke);border-radius:18px;background:var(--paper);padding:1.35rem}dialog::backdrop{background:#14271ecb}
+video{width:100%;max-height:34vh;object-fit:contain;background:#14271e;border-radius:10px}.sr{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+@media(max-width:720px){.frame{width:calc(100% - 2rem)}.bar{min-height:62px}.heading{margin-block:1.35rem 1rem}.layout{grid-template-columns:1fr;gap:1rem}.card,.account{padding:1.25rem}.total{margin-block-start:.8rem}.facts{margin-block-start:1rem}main:has(#clear[hidden]) .layout>div{display:contents}main:has(#clear[hidden]) .import{grid-row:1}}
+@media(max-width:390px){.frame{width:calc(100% - 1.4rem)}.facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}.actions button{width:100%}}
+
+/* Subscription overview: retain the existing ByNet identity and mobile-first layout. */
+.validity-card {margin-block-start:1rem}
+.time-facts,.connection-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;margin-block:1rem}
+.time-facts>div,.connection-facts>div{background:#edf3e9;border-radius:12px;padding:.9rem;min-width:0}
+.time-facts dt,.connection-facts dt{color:var(--mute);font-size:.83rem}
+.time-facts dd,.connection-facts dd{font-weight:750;font-size:1.04rem;overflow-wrap:anywhere}
+.time-facts dd{font-size:clamp(1rem,3vw,1.35rem)}
+.status-text{font-size:.9rem;font-weight:650}
+#timeMeter{width:100%;height:.85rem;accent-color:var(--green)}
+.direction-chart{display:block;width:100%;height:.65rem;overflow:hidden;border-radius:20px;margin-block:.4rem;direction:ltr}
+#directionUp{fill:#8cc9f1}#directionDown{fill:#d3f0a3}
+.direction-legend{display:flex;gap:1rem;font-size:.8rem;color:#deeadf;margin-block:.85rem .3rem}
+.direction-legend span:before{content:"";display:inline-block;width:.65rem;height:.65rem;background:#8cc9f1;border-radius:3px;margin-inline-end:.4rem}
+.direction-legend span+span:before{background:#d3f0a3}
+.share-card{margin-block-start:1rem}
+.share-card .primary{width:100%}
+.warning{padding:.75rem;border-radius:9px;background:#fff0d6;color:#745019}
+.consent{display:flex;gap:.55rem;align-items:flex-start;font-weight:650;font-size:.87rem}
+.consent input[type=checkbox]{width:1.2rem;min-width:1.2rem;height:1.2rem;accent-color:var(--green)}
+.share-actions{display:grid;gap:.65rem;margin-block-start:1rem}
+#shareCanvas{width:min(320px,100%);height:auto;justify-self:center;image-rendering:pixelated;background:white}
+#shareDialog{max-height:90dvh;overflow:auto}
+#shareLink{font-family:monospace;font-size:.82rem}
+@media(max-width:720px){.validity-card{margin-block-start:.8rem}.time-facts>div,.connection-facts>div{padding:.65rem}.share-card{margin-block-start:.9rem}.card.route{margin-block-start:.9rem}}
+
+.profile-label {font-size:.92rem;font-weight:650;margin-block:.6rem 0;overflow-wrap:anywhere}
+
+/* Use a bundled Persian font rather than the platform's Arabic fallback.
+   Preserve user zoom; suppress mobile automatic text-size inflation. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html:lang(fa) :is(h1,h2,.total,.brand){letter-spacing:normal}
+.account-top{align-items:flex-start;gap:.6rem;flex-wrap:wrap}
+.account-top h2{flex:1 1 11rem;min-width:0;font-size:1.02rem;line-height:1.55}
+.badge{flex:none;white-space:nowrap}
+.facts>div{min-width:0}
+.amount{font-variant-numeric:tabular-nums;unicode-bidi:isolate;white-space:nowrap;max-width:100%;font-weight:700}
+.total{display:flex;flex-direction:column;align-items:flex-start;gap:.05rem;min-width:0}
+.minimum-marker{display:block;color:#d7e6d9;font-size:.78rem;font-weight:600;line-height:1.45}
+.total .minimum-marker{font-size:.9rem}
+.account .facts dd{font-size:1.06rem;line-height:1.5}
+.account .facts dt{font-size:.83rem}
+.exact-usage{border-block-start:1px solid #648675;margin-block-start:.95rem;padding-block-start:.7rem;font-size:.85rem;color:#deeadf}
+.exact-usage summary{font-weight:600;color:#deeadf;overflow-wrap:anywhere;line-height:1.6}
+.exact-usage dl{display:grid;gap:.5rem;margin-block-start:.6rem}
+.exact-usage dd{font-size:.88rem;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.exact-usage dd bdi{white-space:normal}
+#shareLink,#secret{direction:ltr;unicode-bidi:isolate}
+@media(max-width:720px){
+  .total{font-size:clamp(2rem,7.8vw,2.7rem);margin-block-start:1rem}
+  .account-top h2{font-size:1rem}
+  .account .facts dd{font-size:1rem}
+  .account .facts{gap:.65rem}
+  .account :is(#accountingNote,#timeNote){font-size:.86rem}
+  .heading h1{font-size:1.95rem}
+  .card,.account{padding:1.1rem}
+}
+@media(max-width:360px){.account .facts dd{font-size:.91rem}.total{font-size:1.9rem}.card,.account{padding:.95rem}}

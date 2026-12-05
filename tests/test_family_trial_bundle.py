@@ -46,7 +46,22 @@ class TrialBundleTests(unittest.TestCase):
             self.assertEqual(p["route"]["final"],out["tag"])
             self.assertIn({"ip_is_private":True,"action":"reject"},p["route"]["rules"])
             self.assertIn({"ip_version":6,"action":"reject"},p["route"]["rules"])
-            self.assertEqual("strict_route" in p["inbounds"][0],mode=="android")
+            self.assertNotIn("strict_route",p["inbounds"][0])
+            if mode == "android":
+                self.assertIs(p["route"]["auto_detect_interface"],True)
+            else:
+                self.assertNotIn("auto_detect_interface",p["route"])
+            self.assertEqual(out["flow"],"")
+            self.assertEqual(out["packet_encoding"],"xudp")
+            self.assertNotIn("network",out)
+            dns=p["dns"]["servers"][0]
+            self.assertEqual((dns["type"],dns["detour"]),("https",out["tag"]))
+            self.assertFalse(dns["tls"]["insecure"])
+            rules=p["route"]["rules"]
+            resolve=next(i for i,r in enumerate(rules) if r["action"]=="resolve")
+            private=next(i for i,r in enumerate(rules) if r.get("ip_is_private"))
+            self.assertLess(resolve,private)
+            self.assertIn({"ip_cidr":[b["admission"]["wan"]+"/32"],"action":"reject"},rules)
             self.assertEqual(b["config"]["inbounds"][0]["settings"]["clients"],[{"id":NEW}])
             self.assertNotIn(OLD,str(b))
     def test_exact_source_and_runtime_restrictions(self):

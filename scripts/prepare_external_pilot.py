@@ -13,6 +13,7 @@ import json
 import os
 from pathlib import Path
 import pwd
+import re
 import grp
 import shutil
 import stat
@@ -33,8 +34,62 @@ TABLE = "familyvpn_pilot"
 USER = "familyvpn-pilot"
 SERVICE = "familyvpn-pilot.service"
 FIREWALL = "familyvpn-pilot-firewall.service"
+GUARD = "familyvpn-pilot-guard.service"
+DEFAULT_RUNTIME_SECONDS = 1200
+EXTENDED_RUNTIME_SECONDS = 604800
+ACCESS_SINGLE_IPV4 = "single_ipv4"
+ACCESS_PUBLIC_IPV4 = "authenticated_public_ipv4"
+ROAMING_ROUTE_PROBE = "1.1.1.1"
 PORT = 18444
 CERT_NAME = "familyvpn-pilot.invalid"
+
+
+
+def validate_runtime_seconds(value):
+    if type(value) is not int or value not in (DEFAULT_RUNTIME_SECONDS,EXTENDED_RUNTIME_SECONDS):
+        raise ValueError("Unsupported trial duration")
+    return value
+
+
+def validate_runtime_dir(value):
+    if not isinstance(value,str) or not re.fullmatch(
+            r"/usr/local/lib/familyvpn-ops/release-[0-9a-f]{16}",value):
+        raise ValueError("Invalid managed runtime directory")
+    return value
+
+
+def render_support_units(runtime_dir):
+    runtime_dir=validate_runtime_dir(runtime_dir)
+    # Restore the already-required baseline at boot without starting the LAN stage.
+    baseline="familyvpn-stage-firewall.service familyvpn-stage-guard.timer ssh.service"
+    guard=f"""[Unit]
+Description=FamilyVPN bounded trial supervisor
+ConditionPathExists={BASE}/consumed
+Requires={FIREWALL} {baseline}
+BindsTo={FIREWALL}
+After={FIREWALL} {baseline} network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+RuntimeDirectory=familyvpn-pilot-control
+RuntimeDirectoryMode=0700
+RuntimeDirectoryPreserve=yes
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/usr/bin/python3 {runtime_dir}/pilot_runtime.py guard-managed
+Restart=on-failure
+RestartSec=10s
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/run/familyvpn-pilot-control
+
+[Install]
+WantedBy=multi-user.target
+"""
+    return {GUARD:guard}
 
 
 def require(value, msg):
@@ -62,18 +117,45 @@ def validate_endpoints(listen, subnet, wan, mobile):
     return addr, lan, public, source
 
 
-def make_policy(addr, wan, mobile, uid):
-    # All arguments passed here have been checked; no strings from a UI are
-    # interpolated unvalidated. IPv6 is deliberately unavailable in the pilot.
-    addr = ipaddress.IPv4Address(addr)
-    wan, mobile = global_v4(str(wan)), global_v4(str(mobile))
-    if wan == mobile or type(uid) is not int or uid <= 0:
+def validate_access_policy(value):
+    if not isinstance(value,str) or value not in (ACCESS_SINGLE_IPV4,ACCESS_PUBLIC_IPV4):
+        raise ValueError("Invalid client access policy")
+    return value
+
+
+def validate_roaming_endpoints(listen,subnet,wan):
+    addr,lan=stage.validate_network(listen,subnet,"eth0")
+    return addr,lan,global_v4(wan)
+
+
+def roaming_source_deny(wan):
+    # Conservative public-source boundary: includes CGNAT, link-local,
+    # documentation, multicast and deprecated 6to4 ranges. The two global
+    # anycast exceptions inside 192.0.0/24 are deliberately not phone sources.
+    return list(stage.BLOCKED)+["192.88.99.0/24",str(global_v4(str(wan)))+"/32"]
+
+
+def make_policy(addr,wan,mobile,uid,*,access_policy=ACCESS_SINGLE_IPV4):
+    access_policy=validate_access_policy(access_policy)
+    addr=ipaddress.IPv4Address(addr)
+    wan=global_v4(str(wan))
+    if type(uid) is not int or uid<=0:
         raise ValueError("Invalid pilot policy")
-    blocked = list(stage.BLOCKED) + [str(wan) + "/32"]
-    rules = f"""table inet {TABLE} {{
+    if access_policy==ACCESS_SINGLE_IPV4:
+        mobile=global_v4(str(mobile))
+        if wan==mobile:raise ValueError("Invalid pilot policy")
+        ingress=f'        ip daddr {addr} tcp dport {PORT} iifname "eth0" ip saddr {mobile} counter accept'
+    else:
+        if mobile is not None:raise ValueError("Roaming access has no fixed client source")
+        denied=", ".join(roaming_source_deny(wan))
+        ingress=(f'        ip daddr {addr} tcp dport {PORT} iifname "eth0" ip saddr {{ {denied} }} counter drop\n'
+                 f'        ip daddr {addr} tcp dport {PORT} iifname "eth0" counter accept')
+    # Outbound isolation is identical for either client access policy.
+    blocked=list(stage.BLOCKED)+[str(wan)+"/32"]
+    rules=f"""table inet {TABLE} {{
     chain input {{
         type filter hook input priority -5; policy accept;
-        ip daddr {addr} tcp dport {PORT} iifname "eth0" ip saddr {mobile} counter accept
+{ingress}
         tcp dport {PORT} counter drop
     }}
     chain output {{
@@ -84,7 +166,7 @@ def make_policy(addr, wan, mobile, uid):
     }}
 }}
 """
-    return rules, blocked
+    return rules,blocked
 
 
 def render_config(original, addr, blocked, ident):
@@ -128,7 +210,12 @@ def render_phone(original, wan, ident, ca):
     return result
 
 
-def render_units(blocked):
+def render_units(blocked, *, runtime_seconds=DEFAULT_RUNTIME_SECONDS, runtime_dir=None):
+    runtime_seconds=validate_runtime_seconds(runtime_seconds)
+    if runtime_seconds==EXTENDED_RUNTIME_SECONDS:
+        runtime_dir=validate_runtime_dir(runtime_dir)
+    elif runtime_dir is not None:
+        raise ValueError("Legacy trial has no managed runtime directory")
     deny = " ".join([*blocked, "::/0"])
     # The firewall remains installed on normal stop. Do not add an ExecStop
     # that removes isolation when the service fails or reaches its time limit.
@@ -171,6 +258,24 @@ AmbientCapabilities=
 IPAddressDeny={deny}
 RestrictNetworkInterfaces=eth0
 """
+    if runtime_seconds==EXTENDED_RUNTIME_SECONDS:
+        service=service.replace(f"ConditionPathExists={BASE}/admitted",
+                                f"ConditionPathExists={BASE}/consumed")
+        service=service.replace(f"Requires={FIREWALL}",f"Requires={FIREWALL} {GUARD}")
+        service=service.replace(f"BindsTo={FIREWALL}",f"BindsTo={FIREWALL} {GUARD}")
+        service=service.replace(f"After={FIREWALL} network-online.target",
+                                f"After={FIREWALL} {GUARD} network-online.target")
+        service=service.replace("Wants=network-online.target",
+                                "Wants=network-online.target\nStartLimitIntervalSec=0")
+        service=service.replace(f"ExecStartPre={stage.XRAY}",
+            f"ExecCondition=+/usr/bin/python3 {runtime_dir}/pilot_runtime.py within-window\n"
+            f"ExecStartPre=+/usr/bin/python3 {runtime_dir}/pilot_runtime.py start-check\n"
+            f"ExecStartPre={stage.XRAY}")
+        service=service.replace(f"ExecStart={stage.XRAY} run -config {BASE}/config.json",
+                                f"ExecStart=/usr/bin/python3 {runtime_dir}/pilot_runtime.py run")
+        service=service.replace("Restart=no\nRuntimeMaxSec=20min",
+            "Restart=on-failure\nRestartSec=10s\nRestartPreventExitStatus=78 124\nRuntimeMaxSec=7d")
+        service+="Environment=PYTHONDONTWRITEBYTECODE=1\nReadWritePaths=/run/familyvpn-pilot-control\n\n[Install]\nWantedBy=multi-user.target\n"
     return firewall, service
 
 

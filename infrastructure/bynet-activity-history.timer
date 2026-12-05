@@ -1,0 +1,13 @@
+# Optional template; no installation or enablement is performed by development.
+[Unit]
+Description=Observe ByNet activity once per minute
+
+[Timer]
+OnCalendar=*-*-* *:*:00
+AccuracySec=1s
+RandomizedDelaySec=0
+Persistent=no
+Unit=bynet-activity-history.service
+
+[Install]
+WantedBy=timers.target

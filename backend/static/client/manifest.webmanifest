@@ -1,0 +1,1 @@
+{"id":"/app/","name":"ByNet","short_name":"ByNet","lang":"fa","dir":"rtl","start_url":"/app/","scope":"/app/","display":"standalone","background_color":"#f4f6ef","theme_color":"#124c3b","icons":[{"src":"/app/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any maskable"},{"src":"/app/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}

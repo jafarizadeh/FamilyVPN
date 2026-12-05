@@ -1,0 +1,11 @@
+[Unit]
+Description=Check ByNet domain health every 15 minutes
+
+[Timer]
+OnCalendar=*-*-* *:00/15:00
+Persistent=yes
+AccuracySec=30s
+Unit=bynet-domain-monitor.service
+
+[Install]
+WantedBy=timers.target

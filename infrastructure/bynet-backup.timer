@@ -1,0 +1,11 @@
+# Offline candidate; not installed or enabled by development tooling.
+[Unit]
+Description=ByNet daily SQLite backup schedule
+
+[Timer]
+OnCalendar=daily
+Persistent=true
+Unit=bynet-backup.service
+
+[Install]
+WantedBy=timers.target

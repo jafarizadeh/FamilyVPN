@@ -1,0 +1,27 @@
+[Unit]
+Description=Publish the production ByNet certificate to the %i consumer
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+UMask=0077
+EnvironmentFile=/etc/bynet-acme-promote-%i.env
+ExecStart=/usr/bin/python3 -I -B ${BYNET_HELPER} --destination /var/lib/bynet-%i-tls --server-name ${BYNET_SERVER_NAME} --runtime-uid ${BYNET_UID} --service ${BYNET_UNIT} --renew
+TimeoutStartSec=3min
+NoNewPrivileges=yes
+CapabilityBoundingSet=CAP_CHOWN CAP_DAC_READ_SEARCH
+AmbientCapabilities=
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/bynet-%i-tls
+InaccessiblePaths=-/var/lib/bynet -/var/lib/bynet-ingress -/var/lib/bynet-acme/credentials -/var/lib/bynet-acme/config/staging -/var/lib/bynet-acme/config/production/accounts
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX
+RestrictSUIDSGID=yes
+LockPersonality=yes

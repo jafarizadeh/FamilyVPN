@@ -1,0 +1,8 @@
+{
+  "security": "tls",
+  "server": "__VERIFIED_HOME_PUBLIC_IPV4__",
+  "server_port": 18444,
+  "server_name": "__MATCHED_SERVER_NAME__",
+  "uuid": "__EXISTING_SERVER_UUID__",
+  "ca_file": "./current-ca.pem"
+}

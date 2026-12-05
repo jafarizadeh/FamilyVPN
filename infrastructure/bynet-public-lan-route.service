@@ -1,0 +1,14 @@
+[Unit]
+Description=ByNet local HTTPS return-path policy
+Wants=network-online.target
+After=network-online.target
+Before=bynet-public-gateway.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/bynet-public-lan-route start
+ExecStop=/usr/local/sbin/bynet-public-lan-route stop
+
+[Install]
+WantedBy=multi-user.target

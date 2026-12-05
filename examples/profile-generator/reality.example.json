@@ -1,0 +1,9 @@
+{
+  "security": "reality",
+  "server": "__VERIFIED_HOME_PUBLIC_IPV4__",
+  "server_port": 443,
+  "server_name": "__MATCHED_SERVER_NAME__",
+  "uuid": "__EXISTING_SERVER_UUID__",
+  "public_key": "__REALITY_PUBLIC_KEY__",
+  "short_id": "__MATCHED_SHORT_ID__"
+}

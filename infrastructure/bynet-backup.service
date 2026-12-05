@@ -1,0 +1,45 @@
+# Offline candidate only. Operator must provision root:root destination mode 0700.
+[Unit]
+Description=ByNet private daily SQLite backup
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+ExecStart=/usr/bin/python3 -I -B /opt/bynet-backup/bynet_backup.py
+UMask=0077
+TimeoutStartSec=210s
+NoNewPrivileges=yes
+CapabilityBoundingSet=CAP_DAC_READ_SEARCH
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+ReadOnlyPaths=/var/lib/bynet/state /var/lib/bynet-activity-history
+ReadWritePaths=/var/backups/bynet-daily
+InaccessiblePaths=-/var/lib/bynet/state/admin.token -/var/lib/bynet/config -/var/lib/bynet/enrollment -/var/lib/bynet-ingress -/var/lib/bynet-acme -/var/lib/bynet-public-tls -/var/lib/bynet-gateway-tls -/root -/etc/ssh -/etc/ssl/private
+PrivateNetwork=yes
+IPAddressDeny=any
+RestrictAddressFamilies=AF_UNIX
+SystemCallFilter=@system-service
+SystemCallFilter=~@network-io
+SystemCallErrorNumber=EPERM
+PrivateDevices=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+MemoryMax=192M
+TasksMax=8
+LimitCORE=0
+LimitFSIZE=268435456
+StandardOutput=journal
+StandardError=null

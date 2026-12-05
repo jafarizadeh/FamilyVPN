@@ -1,0 +1,39 @@
+#!/bin/sh
+# REVIEW TEMPLATE ONLY: render all @...@ values from private operator configuration.
+# ByNet HTTPS return-path policy for the dual-homed Raspberry Pi.
+# Do not change the default route or the VPN transport policy.
+set -eu
+# Unrendered templates must not be executed.
+case "@BYNET_DATA_IPV4@ @BYNET_DATA_GATEWAY@ @OWNER_LAN_CIDR@ @OWNER_LAN_PROBE_IPV4@ @BYNET_DATA_IPV4_REGEX@" in
+  *\@*) echo "ByNet: render and review the private route configuration first" >&2; exit 2 ;;
+esac
+IP=/usr/sbin/ip
+case "${1:-}" in
+  start)
+    if "$IP" -4 rule show | grep -q '^18443:'; then
+      echo 'ByNet: route rule priority already in use' >&2
+      exit 1
+    fi
+    if [ -n "$("$IP" -4 route show table 18443 2>/dev/null || true)" ]; then
+      echo 'ByNet: route table already in use' >&2
+      exit 1
+    fi
+    "$IP" -o -4 addr show dev eth0 | grep -q 'inet @BYNET_DATA_IPV4_REGEX@/24 '
+    "$IP" -4 route add table 18443 @OWNER_LAN_CIDR@ via @BYNET_DATA_GATEWAY@ dev eth0
+    if ! "$IP" -4 rule add pref 18443 from @BYNET_DATA_IPV4@/32 to @OWNER_LAN_CIDR@ ipproto tcp sport 8443 lookup 18443; then
+      "$IP" -4 route del table 18443 @OWNER_LAN_CIDR@ via @BYNET_DATA_GATEWAY@ dev eth0
+      exit 1
+    fi
+    if ! "$IP" -4 route get @OWNER_LAN_PROBE_IPV4@ from @BYNET_DATA_IPV4@ ipproto tcp sport 8443 dport 47568 | grep -q 'via @BYNET_DATA_GATEWAY@ dev eth0 table 18443'; then
+      "$0" stop
+      exit 1
+    fi
+    ;;
+  stop)
+    "$IP" -4 rule del pref 18443 from @BYNET_DATA_IPV4@/32 to @OWNER_LAN_CIDR@ ipproto tcp sport 8443 lookup 18443 2>/dev/null || true
+    "$IP" -4 route del table 18443 @OWNER_LAN_CIDR@ via @BYNET_DATA_GATEWAY@ dev eth0 2>/dev/null || true
+    ;;
+  *)
+    exit 2
+    ;;
+esac

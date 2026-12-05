@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light">
+  <title>ByNet · مدیریت دستگاه‌ها</title>
+  <link rel="stylesheet" href="/static/bynet.css">
+  <script defer src="/app/zxing.min.js"></script>
+  <script defer src="/static/bynet.js"></script>
+</head>
+<body>
+  <header class="mast"><div class="frame bar">
+    <a class="brand" href="/" aria-label="ByNet"><span class="mark" aria-hidden="true">b</span><b dir="ltr">ByNet</b></a>
+    <div class="head-actions"><button type="button" class="lang" id="language">English</button>
+    <button type="button" class="quiet" id="logout" data-i="logout" hidden>خروج</button></div>
+  </div></header>
+  <main class="frame">
+    <noscript>برای استفاده از پنل، جاوااسکریپت را فعال کنید. Enable JavaScript to use the dashboard.</noscript>
+    <section id="gate" class="gate">
+      <div class="gate-art" aria-hidden="true"><div class="line-orbit"></div><b dir="ltr">ByNet<span>.</span></b></div>
+      <div class="login-panel">
+        <h1 data-i="loginTitle">ورود مدیر</h1>
+        <p data-i="loginIntro">برای مدیریت دسترسی دستگاه‌ها، رمز شخصی مدیر را وارد کنید.</p>
+        <form id="loginForm" autocomplete="off">
+          <label for="secret" data-i="adminKey">رمز عبور مدیر</label>
+          <input type="password" dir="ltr" id="secret" required maxlength="128" autocomplete="current-password" spellcheck="false" autocapitalize="none">
+          <p class="hint" data-i="sessionHint">با بستن یا تازه‌سازی صفحه، از حساب خارج می‌شوید.</p>
+          <button class="primary" type="submit" id="loginButton" data-i="signIn">ورود به پنل</button>
+        </form>
+        <p role="status" id="loginMessage" class="feedback" hidden></p>
+      </div>
+    </section>
+    <section id="dashboard" hidden>
+      <div class="title-row"><div><h1 data-i="deviceTitle">دستگاه‌ها</h1>
+        <p id="syncStamp" class="muted"></p></div>
+        <div class="tools"><button id="refresh" type="button" class="secondary" data-i="refresh">تازه‌سازی</button>
+        <button id="newDevice" type="button" class="primary" data-i="add">افزودن دستگاه</button></div>
+      </div>
+      <p role="status" class="feedback" id="dashMessage" hidden></p>
+      <section class="summary" aria-label="خلاصه" data-aria="summary">
+        <div><span class="stat-dot charcoal"></span><span data-i="registered">ثبت‌شده</span><strong id="total">—</strong></div>
+        <div><span class="stat-dot green"></span><span data-i="online">ترافیک اخیر</span><strong id="onlineCount">—</strong></div>
+        <div><span class="stat-dot amber"></span><span data-i="restricted">با دسترسی محدود</span><strong id="restrictedCount">—</strong></div>
+      </section>
+      <section class="fleet" aria-labelledby="bandwidthTitle">
+        <h2 id="bandwidthTitle" data-i="bandwidthTitle">پهنای باند مشترک</h2>
+        <p data-i="bandwidthHint">حالت عادی نامحدود است. سقف موقت برای مجموع ارسال و دریافت همهٔ نشست‌های این رله است؛ تضمین سرعت نیست.</p>
+        <p id="bandwidthStatus" role="status" data-i="bandwidthUnavailable">کنترل پهنای باند در دسترس نیست.</p>
+        <form id="bandwidthForm" class="tools">
+          <label for="bandwidthMode" data-i="bandwidthMode">حالت</label>
+          <select id="bandwidthMode"><option value="unlimited" data-i="unlimited">نامحدود</option><option value="capped" data-i="bandwidthCapped">سقف موقت</option></select>
+          <label for="bandwidthMbps">Mbps</label><input id="bandwidthMbps" type="number" min="1" max="1000" step="1" value="10" required>
+          <label for="bandwidthMinutes" data-i="bandwidthMinutes">دقیقه</label><input id="bandwidthMinutes" type="number" min="1" max="240" step="1" value="15" required>
+          <button id="bandwidthApply" type="submit" class="secondary" data-i="bandwidthApply" disabled>اعمال</button>
+          <button id="bandwidthRestore" type="button" class="secondary" data-i="bandwidthRestore" disabled>بازگشت به نامحدود</button>
+        </form>
+      </section>
+      <section class="fleet" data-aria="deviceList" aria-label="فهرست دستگاه‌ها">
+        <div class="fleet-tools"><h2 data-i="deviceList">فهرست دستگاه‌ها</h2>
+          <div class="filters"><label class="sr" for="findDevice" data-i="search">جست‌وجوی دستگاه یا مالک</label>
+          <input type="search" id="findDevice" data-ph="search" placeholder="جست‌وجوی دستگاه یا مالک" autocomplete="off">
+          <label for="statusFilter" class="sr" data-i="access">وضعیت دسترسی</label>
+          <select id="statusFilter"><option value="" data-i="all">همه وضعیت‌ها</option>
+          <option value="active" data-i="active">فعال</option><option value="disabled" data-i="disabled">غیرفعال</option>
+          <option value="revoked" data-i="revoked">لغوشده</option><option value="expired" data-i="expired">منقضی</option>
+          <option value="exhausted" data-i="exhausted">سهمیه تمام‌شده</option></select></div>
+        </div>
+        <div class="directory-head" aria-hidden="true"><span data-i="label">نام دستگاه</span><span data-i="access">وضعیت دسترسی</span><span data-i="usage">کل مصرف اندازه‌گیری‌شده</span><span data-i="manage">مدیریت</span></div>
+        <div id="rows" class="rows"></div><div id="empty" class="empty" hidden></div>
+      </section>
+    </section>
+  </main>
+  <dialog id="dialog" aria-labelledby="modalTitle">
+    <div class="modal-head"><h2 id="modalTitle"></h2><button type="button" class="close" id="closeDialog" data-aria="close" aria-label="بستن">×</button></div>
+    <div id="modalBody"></div><p role="status" id="modalMessage" class="feedback" hidden></p>
+  </dialog>
+</body></html>

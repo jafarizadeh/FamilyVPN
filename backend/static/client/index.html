@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#124c3b"><meta name="referrer" content="no-referrer">
+<title>ByNet | حساب من</title>
+<link rel="manifest" href="/app/manifest.webmanifest"><link rel="icon" href="/app/icon-192.png"><link rel="apple-touch-icon" href="/app/icon-192.png">
+<link rel="stylesheet" href="/app/portal.css"><script defer src="/app/portal.js"></script><script defer src="/app/qr.js"></script>
+</head><body>
+<header><div class="frame bar"><span class="brand" dir="ltr"><img src="/app/icon-192.png" width="36" height="36" alt="">ByNet</span>
+<button class="chip" id="language" type="button" lang="en">English</button></div></header>
+<main class="frame">
+<section class="heading"><div><p class="eyebrow" data-i="personal">فضای شخصی</p><h1 data-i="title">حساب من</h1></div>
+<button id="clear" class="quiet" type="button" hidden data-i="clear">پاک کردن نشست</button></section>
+<div id="feedback" role="status" hidden></div>
+<div class="layout"><div>
+<section class="account">
+<div class="account-top"><h2 id="usageTitle" data-i="usage">مصرف اینترنت</h2><span class="badge" id="policy"></span></div>
+<p id="profileLabel" class="profile-label" hidden></p>
+<dl class="facts"><div><dt id="uploadTitle">ارسال</dt><dd id="upload">نامشخص</dd></div><div><dt id="downloadUsageTitle">دریافت</dt><dd id="downloadUsage">نامشخص</dd></div></dl>
+<strong class="total" id="used">—</strong><p id="quota"></p>
+<p id="splitNote" hidden></p><p id="heldNote" hidden></p>
+<p id="accountingNote" role="status" hidden></p>
+<p id="usagePercent" hidden></p>
+<progress id="meter" max="100" value="0" hidden></progress>
+<dl class="facts"><div><dt id="balanceTitle" data-i="remaining">حجم باقی‌مانده</dt><dd id="remaining">—</dd></div><div><dt data-i="expires">پایان اعتبار</dt><dd id="expires">—</dd></div></dl>
+<p id="timeNote" role="status" hidden></p>
+<div class="direction-legend" id="directionLegend" hidden><span data-i="upload">ارسال</span><span data-i="downloadLabel">دریافت</span></div>
+<svg id="directionChart" viewBox="0 0 300 12" role="img" class="direction-chart" hidden><rect id="directionUp" x="0" y="0" width="0" height="12"></rect><rect id="directionDown" x="0" y="0" width="0" height="12"></rect></svg>
+<details id="exactUsage" class="exact-usage" hidden><summary>جزئیات دقیق مصرف (بایت)</summary>
+<dl><div><dt data-i="usage">کل مصرف اندازه‌گیری‌شده</dt><dd id="exactUsed">—</dd></div><div><dt data-i="upload">ارسال</dt><dd id="exactUpload">—</dd></div><div><dt data-i="downloadLabel">دریافت</dt><dd id="exactDownload">—</dd></div></dl></details>
+
+</section>
+<section class="card validity-card" aria-labelledby="validityTitle">
+<h2 id="validityTitle" data-i="validityTitle">اعتبار زمانی</h2>
+<p id="validityState" class="status-text">—</p>
+<dl class="time-facts"><div><dt data-i="elapsed">سپری‌شده</dt><dd id="elapsedTime">—</dd></div><div><dt data-i="timeLeft">باقی‌مانده</dt><dd id="remainingTime">—</dd></div></dl>
+<meter id="timeMeter" min="0" max="1" value="0" hidden></meter>
+<p class="note" data-i="calendarTime">اعتبار تقویمی است، نه مدت اتصال تونل.</p>
+</section>
+<div class="fresh"><span id="fresh"></span><button type="button" id="refresh" class="quiet" data-i="refresh" hidden>به‌روزرسانی</button></div>
+<section class="card route"><h2 data-i="connection">اتصال دستگاه</h2>
+<p data-i="engine">برای شروع یا توقف VPN و دیدن وضعیت تونل، sing-box را روی دستگاه باز کنید.</p>
+<p id="observation" class="note" hidden></p>
+<dl class="connection-facts"><div><dt data-i="serverPolicy">آمادگی سرویس</dt><dd id="enforcementState">—</dd></div><div><dt data-i="activityTitle">فعالیت اشتراک</dt><dd id="activityState">—</dd></div></dl>
+<p class="note" data-i="tunnelNote">فعالیت ثبت‌شده در سرور، وضعیت دقیق اتصال گوشی را نشان نمی‌دهد.</p>
+
+<div class="actions"><button type="button" id="handoff" class="primary" data-i="open" disabled>باز کردن در sing-box</button><button type="button" id="download" data-i="download" disabled>دریافت فایل JSON</button></div>
+</section>
+<section class="card share-card" aria-labelledby="shareTitle">
+<h2 id="shareTitle" data-i="shareTitle">استفاده روی دستگاه دیگر</h2>
+<p data-i="shareIntro">همان اشتراک را به دستگاه مورد اعتماد دیگری منتقل کنید. مصرف و اعتبار بین همه استفاده‌کنندگان این اشتراک مشترک است.</p>
+<p id="shareStatus" class="note"></p>
+<button type="button" class="primary" id="shareOpen" data-i="shareOpen" disabled>اشتراک‌گذاری پروفایل</button>
+</section></div>
+<div><section class="card import"><h2 data-i="import">افزودن پروفایل</h2>
+<p data-i="importHint">لینک یا توکن دستگاه را وارد کنید. می‌توانید از فایل یا کد QR هم استفاده کنید.</p>
+<form id="importForm" autocomplete="off"><label for="secret" data-i="link">لینک اشتراک یا توکن دستگاه</label>
+<input id="secret" type="password" maxlength="2048" placeholder="https://…/s/…/profile.json" dir="ltr" autocomplete="off" spellcheck="false" autocapitalize="off" required>
+<button class="primary" data-i="load">بارگذاری اشتراک</button></form>
+<div class="alternatives"><button id="pick" type="button" data-i="file">فایل JSON</button><button id="scan" type="button" data-i="qr">کد QR</button></div>
+<input class="sr" id="file" type="file" accept=".json,application/json" tabindex="-1" aria-hidden="true">
+<p class="note" data-i="memory">اطلاعات پروفایل فقط تا زمانی که این صفحه باز است نگه داشته می‌شود.</p>
+</section>
+<details class="card"><summary data-i="guide">راهنمای راه‌اندازی</summary><ol><li data-i="step1"></li><li data-i="step2"></li><li data-i="step3"></li></ol><p data-i="install"></p></details>
+<details class="card"><summary data-i="history">رخدادهای این نشست</summary><ul id="events"></ul></details></div></div>
+</main>
+<dialog id="qrDialog"><div class="dialog-top"><h2 data-i="qr">کد QR</h2><button class="chip" type="button" id="closeQr" data-i="close">بستن</button></div>
+<p data-i="qrText">دوربین را روی کد اشتراک بگیرید یا تصویر کد را انتخاب کنید.</p>
+<video id="preview" playsinline muted hidden></video><p id="qrStatus" role="status"></p>
+<div class="actions"><button class="primary" id="camera" type="button" data-i="camera">فعال کردن دوربین</button><button id="pickImage" type="button" data-i="image">تصویر QR</button></div>
+<input class="sr" id="image" type="file" accept="image/png,image/jpeg" tabindex="-1" aria-hidden="true">
+</dialog>
+<dialog id="shareDialog" aria-labelledby="shareDialogTitle"><div class="dialog-top"><h2 id="shareDialogTitle" data-i="shareTitle">استفاده روی دستگاه دیگر</h2><button class="chip" type="button" id="closeShare" data-i="close">بستن</button></div>
+<p class="warning" data-i="shareWarning">فایل، لینک و QR مانند رمز دسترسی هستند. فقط با دستگاه‌های مورد اعتماد خود به اشتراک بگذارید. لغو پروفایل روی همه دستگاه‌های دارای همان کلید اثر می‌گذارد.</p>
+<p data-i="samePlatform">پروفایل فعلی برای سیستم‌عامل مشخصی صادر شده است. انتقال به همان سیستم‌عامل توصیه می‌شود؛ استفاده بین Android و iOS باید جداگانه بررسی شود.</p>
+<p id="localShareNote" class="warning" hidden data-i="localShare">این پیش‌نمایش فقط روی همین رایانه قابل استفاده است. لینک محلی روی گوشی دیگر کار نمی‌کند.</p>
+<label class="consent"><input type="checkbox" id="shareConfirm"><span data-i="shareConsent">می‌دانم این اطلاعات دسترسی مشترک به حساب می‌دهند.</span></label>
+<div id="shareActions" class="share-actions" hidden>
+<label for="shareLink" data-i="profileLink">لینک پروفایل (HTTPS)</label>
+<input id="shareLink" type="password" dir="ltr" readonly autocomplete="off" spellcheck="false">
+<div class="actions"><button type="button" id="revealShare" data-i="reveal">نمایش لینک</button><button type="button" id="copyShare" data-i="copyLink">کپی لینک</button></div>
+<div class="actions"><button type="button" id="showShareQR" data-i="showQR">نمایش QR</button><button type="button" id="saveShareFile" data-i="saveShareFile">دریافت فایل پروفایل (JSON)</button></div>
+<canvas id="shareCanvas" width="320" height="320" hidden></canvas><button type="button" id="saveShareQR" data-i="saveQR" hidden>ذخیره QR</button>
+</div><p id="shareFeedback" role="status"></p></dialog>
+</body></html>

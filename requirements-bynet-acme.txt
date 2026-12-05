@@ -1,0 +1,5 @@
+# ByNet isolated ACME client; install with this file on every rebuild or upgrade.
+certbot==5.10.0
+certbot-dns-ovh==5.10.0
+# Last OVH provider using zone-list discovery before a per-zone status request.
+dns-lexicon @ https://files.pythonhosted.org/packages/ba/08/ea98f3cd8a5f97cda7edf52f73e700f51e84198fd3df8230d3253def1042/dns_lexicon-3.25.2-py3-none-any.whl#sha256=0592a30d8d721226668b34b736d7af1332d5c5fccf138626964d644c2b17b9be
