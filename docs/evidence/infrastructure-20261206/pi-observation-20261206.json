@@ -1,0 +1,793 @@
+{
+  "schema_version": 1,
+  "deployed_source_comparison": {
+    "observed_at_utc": "2026-12-05T23:22:06.105797+00:00",
+    "scope": "Only ten explicitly named non-sensitive Python source files. No recursive source scan, configuration, profile, manifest, database or credentials read.",
+    "rows": [
+      {
+        "component": "runtime_ingress",
+        "release": "20261204-recovery2b",
+        "source_file": "backend/bynet/admission.py",
+        "deployed_sha256": "798eb28810e7a8af31088cc1480daf9c26314146018e36c0b05bfd426ab1ef5a",
+        "development_sha256": "798eb28810e7a8af31088cc1480daf9c26314146018e36c0b05bfd426ab1ef5a",
+        "matches_development": true
+      },
+      {
+        "component": "runtime_ingress",
+        "release": "20261204-recovery2b",
+        "source_file": "backend/bynet/runtime.py",
+        "deployed_sha256": "09cf3929657ffb7d32efb7c5d24fbc15ba2d9fab55c32b79a6196b0dc8c6b704",
+        "development_sha256": "09cf3929657ffb7d32efb7c5d24fbc15ba2d9fab55c32b79a6196b0dc8c6b704",
+        "matches_development": true
+      },
+      {
+        "component": "runtime_ingress",
+        "release": "20261204-recovery2b",
+        "source_file": "backend/bynet/ingress.py",
+        "deployed_sha256": "6bbf0acbbc9222e54e6eeb55f6c1bb69388c20a31c7e88cdd7cdab29523c8b6f",
+        "development_sha256": "6bbf0acbbc9222e54e6eeb55f6c1bb69388c20a31c7e88cdd7cdab29523c8b6f",
+        "matches_development": true
+      },
+      {
+        "component": "runtime_ingress",
+        "release": "20261204-recovery2b",
+        "source_file": "backend/bynet/guard.py",
+        "deployed_sha256": "30d604d24830a134d5ff9ac9ed369f1abe009ae3fed08d52636687760604c2da",
+        "development_sha256": "30d604d24830a134d5ff9ac9ed369f1abe009ae3fed08d52636687760604c2da",
+        "matches_development": true
+      },
+      {
+        "component": "private_api",
+        "release": "20261204-admin3-portalroute1-sharedqr1-formats1-endpoint1-typography1-endpointmode1",
+        "source_file": "backend/bynet/profile.py",
+        "deployed_sha256": "88cafab83701ce6806c99549fe705963802fbb5c2225d131f1b9bf3796813273",
+        "development_sha256": "88cafab83701ce6806c99549fe705963802fbb5c2225d131f1b9bf3796813273",
+        "matches_development": true
+      },
+      {
+        "component": "private_api",
+        "release": "20261204-admin3-portalroute1-sharedqr1-formats1-endpoint1-typography1-endpointmode1",
+        "source_file": "backend/bynet/http.py",
+        "deployed_sha256": "824125ef86221baa9baacc284bca7342d3f89c5d74bd5573141ea3fd534783ac",
+        "development_sha256": "824125ef86221baa9baacc284bca7342d3f89c5d74bd5573141ea3fd534783ac",
+        "matches_development": true
+      },
+      {
+        "component": "private_api",
+        "release": "20261204-admin3-portalroute1-sharedqr1-formats1-endpoint1-typography1-endpointmode1",
+        "source_file": "backend/bynet/state.py",
+        "deployed_sha256": "9090dd59f865861e6608961fc0c4ac4f061a4827a266cd3d6c5680d0768adb14",
+        "development_sha256": "9090dd59f865861e6608961fc0c4ac4f061a4827a266cd3d6c5680d0768adb14",
+        "matches_development": true
+      },
+      {
+        "component": "public_api",
+        "release": "20261204-platform2-portalroute1-sharedqr1-formats1-endpoint1-typography1-endpointmode1",
+        "source_file": "backend/bynet/profile.py",
+        "deployed_sha256": "88cafab83701ce6806c99549fe705963802fbb5c2225d131f1b9bf3796813273",
+        "development_sha256": "88cafab83701ce6806c99549fe705963802fbb5c2225d131f1b9bf3796813273",
+        "matches_development": true
+      },
+      {
+        "component": "public_api",
+        "release": "20261204-platform2-portalroute1-sharedqr1-formats1-endpoint1-typography1-endpointmode1",
+        "source_file": "backend/bynet/http.py",
+        "deployed_sha256": "ca98b8d5b634619e17e10b8305c3eedad2982330c0d7591925e5c761be90fda4",
+        "development_sha256": "824125ef86221baa9baacc284bca7342d3f89c5d74bd5573141ea3fd534783ac",
+        "matches_development": false
+      },
+      {
+        "component": "public_api",
+        "release": "20261204-platform2-portalroute1-sharedqr1-formats1-endpoint1-typography1-endpointmode1",
+        "source_file": "backend/bynet/state.py",
+        "deployed_sha256": "635c2917c4199df8493007240b1a76be83c2095538c79644c6ee43b9e9a7f9c0",
+        "development_sha256": "9090dd59f865861e6608961fc0c4ac4f061a4827a266cd3d6c5680d0768adb14",
+        "matches_development": false
+      }
+    ],
+    "interpretation": [
+      "All four specifically selected runtime/ingress files match the current development worktree.",
+      "The previously reviewed admission accept-error liveness defect is present in the selected deployed release source; no live failure was induced or observed.",
+      "Selected private API profile/http/state files match development.",
+      "Public API profile matches development; public API http/state differ, so development tests/review cannot be generalized to all deployed API code without a targeted diff review.",
+      "These file hashes do not prove complete release identity, loaded in-memory bytecode identity or runtime configuration equality."
+    ]
+  },
+  "title": "ByNet VPN host read-only infrastructure observation",
+  "observed_at_utc": "2026-12-05T23:15:53.457651+00:00",
+  "observed_at_local": "2026-12-06T00:15:53.457651+01:00",
+  "timezone": "Europe/Paris",
+  "additional_snapshot_times_utc": [
+    "2026-12-05T23:16:32.661782+00:00",
+    "2026-12-05T23:18:21.529100+00:00",
+    "2026-12-05T23:19:28.018725+00:00"
+  ],
+  "target_role": "VPN_HOST",
+  "access": {
+    "origin_role": "DEVELOPMENT_WORKSTATION",
+    "destination_role": "VPN_HOST_MAIN_LAN_IP",
+    "transport": "SSH",
+    "batch_mode": true,
+    "strict_host_key_checking": true,
+    "authentication": "existing configured authentication",
+    "read_only_sudo": "existing noninteractive access used only for selected listener and owned nftables metadata",
+    "private_keys_read": false,
+    "operational_profiles_or_databases_read": false,
+    "service_or_network_changes": false
+  },
+  "source_relation": {
+    "inventory": "ByNet_Device_Inventory_FA_2026-12-06.txt, owner-supplied snapshot at 00:10 CET",
+    "observation_type": "live read-only metadata; neither external-client acceptance nor load test",
+    "sensitive_values": "Addresses, endpoint domains, personal management identity, MAC addresses, serials and credential values excluded; role parameters replace addresses"
+  },
+  "hardware": {
+    "model": "Raspberry Pi 5 Model B Rev 1.1",
+    "os": "Debian GNU/Linux 13 (trixie)",
+    "kernel": "6.18.60+rpt-rpi-2712",
+    "architecture": "aarch64",
+    "python": "3.13.5",
+    "systemd": "257 (257.13-1~deb13u1)",
+    "xray": "26.11.9",
+    "xray_revision": "676eaf6",
+    "xray_build_environment": "go1.27.3 linux/arm64",
+    "mem_total_kib": 2058240,
+    "mem_available_kib": 1277488,
+    "swap_total_kib": 2058224,
+    "swap_free_kib": 2058224,
+    "active_swap": {
+      "kind": "zram",
+      "size_kib": 2058224,
+      "used_kib": 0,
+      "priority": 100
+    },
+    "root_storage": {
+      "device": "/dev/mmcblk0p2",
+      "parent_transport": "mmc",
+      "filesystem": "ext4",
+      "total_gib": 56.76,
+      "available_gib": 49.85,
+      "used_gib": 4.56,
+      "parent_block_device_reported_size": "58.2G"
+    },
+    "load_average_1_5_15m": [
+      0.07373046875,
+      0.25732421875,
+      0.60888671875
+    ],
+    "uptime_seconds": 126515.52,
+    "temperature_c": 58.95,
+    "throttling_raw": "0x0",
+    "interpretation": "Light instantaneous load and no reported throttling flags; no sustained capacity conclusion."
+  },
+  "interfaces": [
+    {
+      "name": "eth0",
+      "role": "VPN_DATA",
+      "ipv4_role": "VPN_HOST_DATA_IP",
+      "prefix_length": 24,
+      "ipv6_scope": "link-local only",
+      "state": "UP",
+      "mtu": 1500,
+      "carrier": true,
+      "speed_mbps": 1000,
+      "duplex": "full",
+      "default_gateway_role": "VPN_LAN_GATEWAY",
+      "default_route_metric": 100,
+      "default_route_protocol": "dhcp",
+      "rx_errors": 0,
+      "tx_errors": 0,
+      "rx_dropped": 0,
+      "tx_dropped": 0
+    },
+    {
+      "name": "wlan0",
+      "role": "MANAGEMENT",
+      "ipv4_role": "VPN_HOST_MAIN_LAN_IP",
+      "prefix_length": 24,
+      "ipv6_scope": "link-local only",
+      "state": "UP",
+      "mtu": 1500,
+      "carrier": true,
+      "speed_mbps": null,
+      "duplex": null,
+      "default_gateway_role": "MAIN_LAN_GATEWAY",
+      "default_route_metric": 600,
+      "default_route_protocol": "dhcp",
+      "rx_errors": 0,
+      "tx_errors": 0,
+      "rx_dropped": 0,
+      "tx_dropped": 0
+    }
+  ],
+  "routing": {
+    "ipv4_default_preference": "eth0 via VPN_LAN_GATEWAY metric100; secondary host default wlan0 via MAIN_LAN_GATEWAY metric600",
+    "global_ipv6_default_route_observed": false,
+    "sysctl": {
+      "net.ipv4.ip_forward": 0,
+      "net.ipv4.conf.all.rp_filter": 0,
+      "net.ipv4.conf.default.rp_filter": 2,
+      "net.ipv4.conf.eth0.rp_filter": 2,
+      "net.ipv4.conf.wlan0.rp_filter": 2,
+      "net.ipv6.conf.all.forwarding": 0
+    },
+    "return_path_policy": {
+      "priority": 18443,
+      "table": 18443,
+      "source": "VPN_HOST_DATA_IP",
+      "destination": "MAIN_LAN_CIDR",
+      "destination_prefix_length": 24,
+      "protocol": "tcp",
+      "source_port": 8443,
+      "table_next_hop": "VPN_LAN_GATEWAY",
+      "interface": "eth0",
+      "fib_queries": [
+        {
+          "query": "synthetic off-link destination",
+          "route": "eth0 via VPN_LAN_GATEWAY; preferred source VPN_HOST_DATA_IP",
+          "network_packets_sent": false
+        },
+        {
+          "query": "MAIN_LAN client, source VPN_HOST_DATA_IP, TCP sport8443",
+          "route": "eth0 via VPN_LAN_GATEWAY table18443",
+          "network_packets_sent": false
+        },
+        {
+          "query": "MAIN_LAN client, source VPN_HOST_DATA_IP without matching sport",
+          "route": "wlan0",
+          "network_packets_sent": false
+        },
+        {
+          "query": "MAIN_LAN client, source VPN_HOST_MAIN_LAN_IP",
+          "route": "wlan0",
+          "network_packets_sent": false
+        }
+      ]
+    },
+    "interpretation": [
+      "The public gateway return-path correction is selective to TCP source port8443, not all host replies.",
+      "A second host default route is not ByNet VPN failover: effective ByNet and ingress UID firewall chains require eth0/loopback and reject wlan0.",
+      "Disabled kernel IP forwarding is consistent with the userspace Xray proxy data path; do not enable forwarding merely because the service is called a VPN.",
+      "DHCP route protocol was observed; address reservation/static allocation was not revalidated."
+    ]
+  },
+  "resources": {
+    "bynet_slice": {
+      "memory_current_bytes": 450265088,
+      "memory_peak_bytes": 503300096,
+      "memory_max_bytes": 805306368,
+      "tasks_current": 152,
+      "tasks_max": 512,
+      "cpu_quota": "infinity"
+    },
+    "runtime_service": {
+      "memory_current_bytes": 295256064,
+      "memory_peak_bytes": 327401472,
+      "tasks_current": 137
+    },
+    "separate_shadowsocks_trial": {
+      "slice": "system.slice",
+      "memory_current_bytes": 30785536,
+      "memory_peak_bytes": 79773696,
+      "memory_max_bytes": 268435456,
+      "tasks_current": 10,
+      "tasks_max": 128
+    },
+    "note": "The 768MiB ByNet slice cap does not include the separate SS trial or legacy services. Resource values are point-in-time."
+  },
+  "services": [
+    {
+      "name": "bynet-api.service",
+      "active": "active",
+      "sub": "running",
+      "enabled": "enabled",
+      "restarts": 0,
+      "started_local": "2026-12-04T18:49:47+01:00",
+      "release_directory": "20261204-admin3-portalroute1-sharedqr1-formats1-endpoint1-typography1-endpointmode1"
+    },
+    {
+      "name": "bynet-public-api.service",
+      "active": "active",
+      "sub": "running",
+      "enabled": "enabled",
+      "restarts": 0,
+      "started_local": "2026-12-04T18:49:47+01:00",
+      "release_directory": "20261204-platform2-portalroute1-sharedqr1-formats1-endpoint1-typography1-endpointmode1"
+    },
+    {
+      "name": "bynet-public-gateway.service",
+      "active": "active",
+      "sub": "running",
+      "enabled": "enabled",
+      "restarts": 0,
+      "started_local": "2026-12-04T18:49:47+01:00",
+      "release_directory": "20261203-public1"
+    },
+    {
+      "name": "bynet-runtime.service",
+      "active": "active",
+      "sub": "running",
+      "enabled": "enabled",
+      "restarts": 1,
+      "started_local": "2026-12-04T13:08:15+01:00",
+      "release_directory": "20261204-recovery2b"
+    },
+    {
+      "name": "bynet-ingress.service",
+      "active": "active",
+      "sub": "running",
+      "enabled": "enabled",
+      "restarts": 0,
+      "started_local": "2026-12-04T13:08:15+01:00",
+      "release_directory": "20261204-recovery2b"
+    },
+    {
+      "name": "bynet-test-ss.service",
+      "active": "active",
+      "sub": "running",
+      "enabled": "static",
+      "restarts": 0,
+      "started_local": "2026-12-04T20:45:06+01:00",
+      "restart_policy": "no",
+      "runtime_max_seconds": 2592000,
+      "release_directory": null
+    },
+    {
+      "name": "bynet-admission-firewall.service",
+      "active": "active",
+      "sub": "exited",
+      "enabled": "static"
+    },
+    {
+      "name": "bynet-firewall.service",
+      "active": "active",
+      "sub": "exited",
+      "enabled": "static"
+    },
+    {
+      "name": "bynet-public-firewall.service",
+      "active": "active",
+      "sub": "exited",
+      "enabled": "static"
+    },
+    {
+      "name": "bynet-public-lan-route.service",
+      "active": "active",
+      "sub": "exited",
+      "enabled": "enabled",
+      "started_local": "2026-12-04T13:07:59+01:00"
+    },
+    {
+      "name": "bynet-wan-guard-init.service",
+      "active": "active",
+      "sub": "exited",
+      "enabled": "static"
+    },
+    {
+      "name": "bynet-wan-guard-refresh.service",
+      "active": "inactive",
+      "sub": "dead",
+      "enabled": "static",
+      "result": "success"
+    },
+    {
+      "name": "bynet-wan-observer.service",
+      "active": "inactive",
+      "sub": "dead",
+      "enabled": "static",
+      "result": "success",
+      "last_start_observed_local": "2026-12-06T00:18:04+01:00"
+    },
+    {
+      "name": "bynet-activity-history.service",
+      "active": "inactive",
+      "sub": "dead",
+      "enabled": "static",
+      "result": "success"
+    },
+    {
+      "name": "bynet-domain-monitor.service",
+      "active": "inactive",
+      "sub": "dead",
+      "enabled": "static",
+      "result": "success"
+    },
+    {
+      "name": "bynet-acme-renew.service",
+      "active": "inactive",
+      "sub": "dead",
+      "enabled": "static",
+      "result": "success"
+    },
+    {
+      "name": "bynet-backup.service",
+      "active": "inactive",
+      "sub": "dead",
+      "enabled": "static",
+      "result": "success",
+      "last_start_local": "2026-12-06T00:00:00+01:00",
+      "last_exit_local": "2026-12-06T00:00:01+01:00",
+      "exec_main_status": 0
+    },
+    {
+      "name": "familyvpn-pilot.service",
+      "active": "active",
+      "sub": "running",
+      "enabled": "enabled",
+      "restarts": 0,
+      "started_local": "2026-12-04T13:08:09+01:00"
+    },
+    {
+      "name": "familyvpn-pilot-guard.service",
+      "active": "active",
+      "sub": "running",
+      "enabled": "enabled",
+      "restarts": 0,
+      "started_local": "2026-12-04T13:07:59+01:00"
+    },
+    {
+      "name": "familyvpn-pilot-firewall.service",
+      "active": "active",
+      "sub": "exited",
+      "enabled": "static"
+    },
+    {
+      "name": "familyvpn-stage.service",
+      "active": "inactive",
+      "sub": "dead",
+      "enabled": "static"
+    },
+    {
+      "name": "familyvpn-stage-guard.service",
+      "active": "inactive",
+      "sub": "dead",
+      "enabled": "static",
+      "result": "success"
+    },
+    {
+      "name": "familyvpn-stage-firewall.service",
+      "active": "active",
+      "sub": "exited",
+      "enabled": "static"
+    },
+    {
+      "name": "ssh.service",
+      "active": "active",
+      "sub": "running",
+      "enabled": "enabled",
+      "restarts": 0
+    },
+    {
+      "name": "xray.service",
+      "active": "active",
+      "sub": "running",
+      "enabled": "enabled",
+      "restarts": 0
+    }
+  ],
+  "service_hardening_and_dependencies": {
+    "main_bynet_processes": {
+      "restart": "on-failure",
+      "restart_delay_seconds": 5,
+      "no_new_privileges": true,
+      "private_tmp": true,
+      "protect_home": true,
+      "protect_system": "strict",
+      "capability_bounding_set": "empty",
+      "slice": "bynet.slice"
+    },
+    "runtime": {
+      "requires": [
+        "bynet-admission-firewall.service",
+        "bynet-firewall.service",
+        "bynet-wan-guard-init.service"
+      ],
+      "binds_to": [
+        "bynet-admission-firewall.service",
+        "bynet-firewall.service"
+      ]
+    },
+    "ingress": {
+      "requires": [
+        "bynet-runtime.service",
+        "bynet-firewall.service"
+      ],
+      "binds_to": [
+        "bynet-runtime.service",
+        "bynet-firewall.service"
+      ]
+    },
+    "public_gateway": {
+      "requires": [
+        "bynet-public-api.service",
+        "bynet-public-firewall.service",
+        "bynet-firewall.service"
+      ],
+      "after": [
+        "bynet-public-lan-route.service"
+      ]
+    },
+    "wan_observer": {
+      "after": [
+        "network-online.target",
+        "bynet-wan-guard-init.service"
+      ],
+      "before": [
+        "bynet-wan-guard-refresh.service"
+      ],
+      "identity_role": "MONITOR"
+    },
+    "backup": {
+      "private_network": true,
+      "identity_role": "ROOT_BACKUP_READER",
+      "capabilities": [
+        "cap_dac_read_search"
+      ],
+      "memory_max_bytes": 201326592,
+      "tasks_max": 8,
+      "timeout_start_seconds": 210
+    },
+    "shadowsocks_trial": {
+      "identity_role": "PRIVILEGED_SUPERVISOR_WITH_DEDICATED_CHILD",
+      "restart": "no",
+      "runtime_max_seconds": 2592000,
+      "no_new_privileges": true,
+      "protect_system": "strict",
+      "capabilities": [
+        "cap_chown",
+        "cap_kill",
+        "cap_setgid",
+        "cap_setuid",
+        "cap_net_admin"
+      ]
+    }
+  },
+  "timers": [
+    {
+      "name": "bynet-backup.timer",
+      "active": true,
+      "enabled": true,
+      "last_trigger_local": "2026-12-06T00:00:00+01:00",
+      "next_trigger_local": "2026-12-07T00:00:00+01:00"
+    },
+    {
+      "name": "bynet-acme-renew.timer",
+      "active": true,
+      "enabled": true,
+      "last_trigger_local": "2026-12-05T15:38:59+01:00",
+      "next_trigger_local": "2026-12-06T03:31:47+01:00"
+    },
+    {
+      "name": "bynet-activity-history.timer",
+      "active": true,
+      "enabled": true,
+      "last_trigger_local": "2026-12-06T00:15:00+01:00",
+      "next_trigger_local": "2026-12-06T00:16:00+01:00"
+    },
+    {
+      "name": "bynet-domain-monitor.timer",
+      "active": true,
+      "enabled": true,
+      "last_trigger_local": "2026-12-06T00:15:00+01:00",
+      "next_trigger_local": "2026-12-06T00:30:00+01:00"
+    },
+    {
+      "name": "bynet-wan-guard-refresh.timer",
+      "active": true,
+      "enabled": true,
+      "last_trigger_local": "2026-12-06T00:15:01+01:00",
+      "next_realtime_not_returned": true
+    },
+    {
+      "name": "familyvpn-stage-guard.timer",
+      "active": true,
+      "enabled": false,
+      "unit_file_state": "static",
+      "last_trigger_local": "2026-12-06T00:15:50+01:00",
+      "next_realtime_not_returned": true
+    }
+  ],
+  "failed_project_services": [],
+  "listeners": {
+    "observation_is_not_external_reachability": true,
+    "tcp": [
+      {
+        "role": "PRIVATE_ADMIN_API",
+        "bind": "LOOPBACK",
+        "port": 8788,
+        "process": "python3"
+      },
+      {
+        "role": "CUSTOMER_API",
+        "bind": "LOOPBACK",
+        "port": 8789,
+        "process": "python3"
+      },
+      {
+        "role": "MANAGED_INGRESS",
+        "bind": "VPN_HOST_DATA_IP",
+        "port_range": [
+          21440,
+          21459
+        ],
+        "listener_count": 20,
+        "process": "python3"
+      },
+      {
+        "role": "MANAGED_XRAY_WORKERS",
+        "bind": "LOOPBACK",
+        "observed_port_range": [
+          21440,
+          21452
+        ],
+        "listener_count": 13,
+        "process": "xray"
+      },
+      {
+        "role": "MANAGED_XRAY_STATS",
+        "bind": "LOOPBACK",
+        "observed_port_range": [
+          31440,
+          31452
+        ],
+        "listener_count": 13,
+        "process": "xray"
+      },
+      {
+        "role": "PUBLIC_HTTPS_GATEWAY",
+        "bind": "VPN_HOST_DATA_IP",
+        "port": 8443,
+        "process": "caddy"
+      },
+      {
+        "role": "LEGACY_PILOT",
+        "bind": "VPN_HOST_DATA_IP",
+        "port": 18444,
+        "process": "xray"
+      },
+      {
+        "role": "INDEPENDENT_SS_TRIAL",
+        "bind": "VPN_HOST_DATA_IP",
+        "port": 21580,
+        "process": "xray"
+      },
+      {
+        "role": "INDEPENDENT_SS_STATS",
+        "bind": "LOOPBACK",
+        "port": 21581,
+        "process": "xray"
+      },
+      {
+        "role": "BASELINE_XRAY",
+        "bind": "WILDCARD",
+        "port": 443,
+        "process": "xray"
+      },
+      {
+        "role": "SSH_MANAGEMENT",
+        "bind": "ALL_IPV4_AND_ALL_IPV6",
+        "port": 22,
+        "process": "sshd"
+      }
+    ],
+    "udp": [
+      {
+        "role": "INDEPENDENT_SS_TRIAL",
+        "bind": "VPN_HOST_DATA_IP",
+        "port": 21580
+      }
+    ],
+    "note": "Other unrelated/mDNS/ephemeral UDP sockets omitted. Worker/listener counts do not measure physical devices, authenticated users or live tunnel throughput."
+  },
+  "effective_firewall": {
+    "query_scope": "Known project-owned inet tables only, summaries emitted rather than raw rulesets",
+    "observed_tables": [
+      "familyvpn_pilot",
+      "familyvpn_stage",
+      "bynet_stage",
+      "bynet_admission_guard",
+      "bynet_public_stage",
+      "bynet_wan_guard",
+      "bynet_test_ss"
+    ],
+    "bynet_stage": {
+      "input_hook_priority": -10,
+      "output_hook_priority": -10,
+      "base_policy": "accept for unrelated host traffic; dedicated UID subchains constrain project traffic",
+      "ingress_on_eth0_only": true,
+      "managed_tcp_ports": [
+        21440,
+        21459
+      ],
+      "open_data_set_count": 20,
+      "forbidden_ipv4_set_count": 14,
+      "runtime_ipv6_rejected": true,
+      "runtime_private_special_and_home_wan_destinations_rejected": true,
+      "runtime_internet_egress_eth0_only": true,
+      "runtime_other_interfaces_terminal_reject": true,
+      "ingress_egress_only_authorized_loopback_workers_and_eth0_reply": true,
+      "stats_ports_restricted_to_runtime_identity": true
+    },
+    "admission_guard": {
+      "output_hook_priority": -15,
+      "worker_loopback_port_range": [
+        21440,
+        21459
+      ],
+      "new_access_only_ingress_identity": true
+    },
+    "wan_guard": {
+      "output_hook_priority": 10,
+      "scope": "Runtime UID IPv4 output on eth0",
+      "denied_history_element_count": 1,
+      "ready_element_count": 1,
+      "ready_expiry_seconds_at_snapshot": 161,
+      "unready_final_action": "drop"
+    },
+    "ss_trial": {
+      "input_hook_priority": -10,
+      "output_hook_priority": -10,
+      "transport_port": 21580,
+      "transport_networks": [
+        "tcp",
+        "udp"
+      ],
+      "stats_loopback_port": 21581,
+      "identity_separate": true,
+      "ipv6_drop": true,
+      "private_special_home_destinations_drop": true,
+      "egress_interface": "eth0",
+      "ready_element_count": 1,
+      "ready_expiry_seconds_at_snapshot": 2,
+      "terminal_action": "drop"
+    },
+    "public_gateway": {
+      "input_hook_priority": -20,
+      "output_hook_priority": -20,
+      "https_port": 8443,
+      "api_loopback_port": 8789,
+      "customer_api_access_restricted_to_gateway_identity": true,
+      "gateway_identity_scoped": true,
+      "ipv6_rejected": true,
+      "reply_output_interface": "eth0"
+    }
+  },
+  "deployment_provenance": {
+    "unit_fragment_directory": "/etc/systemd/system",
+    "release_directory_parent": "/opt/bynet/releases",
+    "release_identification_method": "systemd WorkingDirectory only; no command lines, environment, keys or operational configuration inspected",
+    "mixed_component_releases": true,
+    "caveat": "Different component releases are observed, not inherently a defect. WorkingDirectory does not prove complete file hashes or equality with current development worktree.",
+    "ss_release_not_identified_from_safe_metadata": true
+  },
+  "command_categories": [
+    "SSH uname handshake using existing authentication",
+    "Selected /etc/os-release and /proc /sys hardware and interface counters",
+    "python3, systemd and Xray version",
+    "ip JSON address/routes/rules and synthetic FIB route-get queries (no network packets)",
+    "Selected systemctl properties, unit/timer listing and failed project-service listing",
+    "ss listener metadata; selected process names with noninteractive read-only sudo",
+    "Known project nftables table summaries with noninteractive read-only sudo",
+    "findmnt/lsblk storage metadata without UUID/serial/MAC; /proc/swaps",
+    "vcgencmd get_throttled"
+  ],
+  "not_verified": [
+    "External Android/iOS connectivity, leak/kill-switch behavior and real foreign-carrier throughput",
+    "WAN Internet speed or sustained multi-device capacity",
+    "Current external reachability or upstream router forwarding/isolation from these Pi-only checks",
+    "Actual DHCP reservations or static address allocations",
+    "Actual ISP fixed public egress allocation",
+    "TLS certificate validity/renewal loading on the transport worker",
+    "Cold boot, power loss, cable loss, WAN change or fault injection",
+    "Private operational configuration, credentials, profile content and database state",
+    "Current backup generation contents/integrity or off-device encrypted restore",
+    "Complete release content digest/equality with Git or undocumented code/config changes"
+  ],
+  "interpretation_notes": [
+    "A successful periodic oneshot normally appears inactive/dead between invocations; this is not a failed service.",
+    "NRestarts=1 on runtime is a cumulative observed counter and does not establish a newly occurring outage.",
+    "Backup timer trigger and latest service exit0 are newly confirmed live; prior 'first automatic run unverified' documentation can be superseded narrowly by this evidence.",
+    "Renewal unit success does not prove issuance/rotation occurred or worker certificates were reloaded.",
+    "Ready-set presence is a point-in-time kernel permission observation, not proof of sustained external VPN availability.",
+    "No service was restarted and no routing/firewall setting was changed."
+  ]
+}

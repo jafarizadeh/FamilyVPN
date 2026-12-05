@@ -1,5 +1,11 @@
 # Architecture
 
+## Current deployed infrastructure
+
+The [ByNet infrastructure reference](bynet-infrastructure.md), [Persian companion](bynet-infrastructure-fa.md), and [6 December 2026 evidence](evidence/infrastructure-20261206/README.md) document the observed topology, forwarding at both routers, service boundaries, selective HTTPS return path, component releases and open acceptance items. They distinguish live observations, operator reports, source expectations and historical checkpoints.
+
+## Original candidate design
+
 Three candidate connection paths; no chained VPNs:
 1. Existing gateway WireGuard server as a baseline.
 2. Flint 2 AmneziaWG server behind the gateway.

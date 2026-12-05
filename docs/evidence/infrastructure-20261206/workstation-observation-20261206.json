@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "target_role": "DEV_WORKSTATION",
+  "observed_at_local": "2026-12-06T00:20:09+01:00",
+  "timezone": "Europe/Paris",
+  "evidence_kind": "VERIFIED_LIVE",
+  "collection": "Read-only ip JSON and selected /sys/class/net link metadata through the existing desktop connection",
+  "os": "Ubuntu 26.04.1 LTS",
+  "interfaces": [
+    {
+      "name": "enp4s0",
+      "role": "DEV_WIRED",
+      "network_role": "MAIN_LAN_CIDR",
+      "ipv4_matches_owner_inventory": true,
+      "prefix_length": 24,
+      "state": "UP",
+      "mtu": 1500,
+      "speed_mbps": 2500,
+      "duplex": "full",
+      "has_global_ipv6": false,
+      "default_gateway_role": "MAIN_LAN_GATEWAY",
+      "default_route_metric": 100,
+      "default_route_protocol": "dhcp"
+    },
+    {
+      "name": "wlp5s0",
+      "role": "DEV_WIFI",
+      "network_role": "MAIN_LAN_CIDR",
+      "ipv4_matches_owner_inventory": true,
+      "prefix_length": 24,
+      "state": "UP",
+      "mtu": 1500,
+      "has_global_ipv6": false,
+      "default_gateway_role": "MAIN_LAN_GATEWAY",
+      "default_route_metric": 600,
+      "default_route_protocol": "dhcp"
+    }
+  ],
+  "limits": [
+    "Physical negotiated link rate is not WAN or VPN throughput.",
+    "DHCP route protocol does not establish whether the server has a reserved lease.",
+    "The workstation is a development/management host, not the public VPN terminator or an independent external monitoring vantage.",
+    "No interfaces, routes, application services, keys or host settings were changed."
+  ]
+}

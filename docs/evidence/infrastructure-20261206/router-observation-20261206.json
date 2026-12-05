@@ -1,0 +1,197 @@
+{
+  "schema_version": 1,
+  "title": "ByNet sanitized router and topology evidence",
+  "observer_role": "DEV_WORKSTATION",
+  "timezone": "Europe/Paris",
+  "observation_window_utc": {
+    "start": "2026-12-05T23:20:00.747045+00:00",
+    "end": "2026-12-05T23:30:37.270454+00:00"
+  },
+  "observation_window_local": "2026-12-06 00:20-00:30 CET",
+  "method": {
+    "kind": "VERIFIED_LIVE_READ_ONLY",
+    "access": "Existing SSH authentication with BatchMode and StrictHostKeyChecking enabled; VPN_ROUTER management reached through the dedicated VPN host",
+    "mutations": false,
+    "endpoint_traffic_or_load_tests": false,
+    "private_profiles_keys_or_database_reads": false,
+    "output_policy": "Role labels replace real addresses. Only selected project forwarding rules, relevant role sets, and bounded hardware/route metadata are retained. Unrelated household rule contents are discarded."
+  },
+  "devices": {
+    "EDGE_GATEWAY": {
+      "inventory_model": "UniFi Cloud Gateway Fiber",
+      "kernel": "5.4.213-ui-ipq9574",
+      "underlying_os": "Debian GNU/Linux 13 (trixie)",
+      "firmware": "6.0.19",
+      "unifi_core_package": "6.0.132",
+      "unifi_network_application_version": null,
+      "interfaces": [
+        {"name": "eth4", "role": "PUBLIC_WAN", "operstate": "UP", "mtu": 1500, "ipv4_prefix_length": 24, "link_mbps": 10000, "duplex": "Full", "autonegotiation": "off", "link_detected": true},
+        {"name": "br0", "role": "MAIN_LAN_GATEWAY", "operstate": "UP", "mtu": 1500, "ipv4_prefix_length": 24}
+      ],
+      "wan_address_equals_supplied_inventory": true,
+      "wan_allocation_type": {
+        "inventory_claim": "dynamic",
+        "live_route_protocol": "dhcp",
+        "static_egress_guarantee_established": false,
+        "qualification": "A DHCP route is consistent with the inventory but alone does not establish an ISP contractual allocation policy."
+      },
+      "routing": {
+        "main_table_default_route_present": false,
+        "wan_default": {"table": "201.eth4", "interface": "eth4", "gateway_role": "UPSTREAM_WAN_GATEWAY", "metric": 200, "protocol": "dhcp"},
+        "blackhole_table_present": "251.blackhole",
+        "policy_rules": [
+          {"priority": 32000, "table": "main"},
+          {"priority": 32504, "source_role": "PUBLIC_WAN", "table": "201.eth4"},
+          {"priority": 32766, "table": "201.eth4"},
+          {"priority": 32767, "table": "default"}
+        ],
+        "qualification": "Other routing/mark rules exist. Main-table-only inspection would incorrectly suggest no default Internet route. This is a relevant subset, not a complete routing-policy export."
+      },
+      "project_dnat_rules": [
+        {"transport": "tcp", "external_port": "18444", "destination_role": "VPN_ROUTER_WAN", "destination_port": "18444", "purpose": "legacy_pilot"},
+        {"transport": "tcp", "external_port": "21440-21459", "destination_role": "VPN_ROUTER_WAN", "destination_port": "21440-21459", "purpose": "managed_data_slots"},
+        {"transport": "tcp", "external_port": "443", "destination_role": "VPN_ROUTER_WAN", "destination_port": "8443", "purpose": "public_https_portal"},
+        {"transport": "tcp", "external_port": "21580", "destination_role": "VPN_ROUTER_WAN", "destination_port": "21580", "purpose": "independent_shadowsocks_trial"},
+        {"transport": "udp", "external_port": "21580", "destination_role": "VPN_ROUTER_WAN", "destination_port": "21580", "purpose": "independent_shadowsocks_trial"}
+      ],
+      "dnat_evidence": {
+        "command": "iptables-save -t nat, filtered internally",
+        "chain": "UBIOS_PREROUTING_USER_HOOK",
+        "destination_address_set": "UBIOS_KEY_ADDRv4_eth4",
+        "wan_lan_accept_rules_present_for_each_mapping": true,
+        "wan_lan_chain": "UBIOS_WAN_LAN_USER",
+        "related_pf_return_rules_present": true,
+        "related_hairpin_masquerade_rules_present": true,
+        "qualification": "Installed DNAT/accept/return rules do not prove independent external reachability or the absence of earlier policy restrictions."
+      },
+      "egress_nat": {
+        "interface": "eth4",
+        "chain": "UBIOS_POSTROUTING_USER_HOOK",
+        "target": "MASQUERADE",
+        "rule_present": true,
+        "qualification": "Only rule presence and interface/target are asserted; full matching predicates and packet-level source translation were not exported or independently exercised."
+      },
+      "isolation_verification": {
+        "exact_vpn_router_wan_ipsets_present": ["UBIOS4policy_dst_ip_1", "UBIOS4policy_src_ip_1", "UBIOS4policy_src_ip_2"],
+        "iptables_version": "iptables v1.8.7 (legacy)",
+        "direct_references_to_ipv4_leaf_sets_found_in_initial_filter_mangle_raw_exports": false,
+        "indirect_list_set_references_confirmed": true,
+        "parent_sets": [
+          {"parent": "UBIOS_policy_dst_ip_1", "parent_type": "list:set", "leaf": "UBIOS4policy_dst_ip_1", "leaf_type": "hash:net", "known_member_role": "VPN_ROUTER_WAN"},
+          {"parent": "UBIOS_policy_src_ip_1", "parent_type": "list:set", "leaf": "UBIOS4policy_src_ip_1", "leaf_type": "hash:net", "known_member_role": "VPN_ROUTER_WAN"},
+          {"parent": "UBIOS_policy_src_ip_2", "parent_type": "list:set", "leaf": "UBIOS4policy_src_ip_2", "leaf_type": "hash:net", "known_member_role": "VPN_ROUTER_WAN"}
+        ],
+        "installed_policy_rules": [
+          {"chain": "UBIOS_LAN_LAN_USER", "chain_rule_index_1based": 1, "source_role": "VPN_ROUTER_WAN", "destination_role": "VPN_ROUTER_WAN", "conntrack_state": "NEW", "action": "NFLOG"},
+          {"chain": "UBIOS_LAN_LAN_USER", "chain_rule_index_1based": 2, "source_role": "VPN_ROUTER_WAN", "destination_role": "VPN_ROUTER_WAN", "conntrack_state": "NEW", "action": "DROP"},
+          {"chain": "UBIOS_LAN_LOCAL_USER", "chain_rule_index_1based": 1, "source_role": "VPN_ROUTER_WAN", "destination_not_in": "GATEWAY_SPECIAL_ADDRESS_EXCEPTIONS", "conntrack_state": "NEW", "action": "NFLOG"},
+          {"chain": "UBIOS_LAN_LOCAL_USER", "chain_rule_index_1based": 2, "source_role": "VPN_ROUTER_WAN", "destination_not_in": "GATEWAY_SPECIAL_ADDRESS_EXCEPTIONS", "conntrack_state": "NEW", "action": "DROP"}
+        ],
+        "gateway_exception_set": {
+          "parent": "UBIOS_policy_dst_ip_2",
+          "ipv4_leaf": "UBIOS4policy_dst_ip_2",
+          "member_classes": ["IPV4_LINK_LOCAL", "RFC1918_192_RANGE", "IPV4_MULTICAST", "RFC1918_172_RANGE", "RFC1918_10_RANGE", "IPV4_LIMITED_BROADCAST", "SHARED_CGNAT_ADDRESS_SPACE"],
+          "all_members_classified": true,
+          "ipv6_leaf_empty_at_observation": true,
+          "qualification": "These are exceptions to this particular gateway-local NEW-state DROP, not an unrestricted allow or a replacement for Pi private-network isolation. IPv6 effective router policy was not audited."
+        },
+        "main_lan_hook_paths": [
+          {"path": ["FORWARD", "UBIOS_FORWARD_JUMP", "UBIOS_FORWARD_USER_HOOK", "UBIOS_FORWARD_IN_USER", "UBIOS_LAN_IN_USER", "UBIOS_LAN_LAN_USER"], "interface_match": "br0", "destination_classification_set": "UBIOS_LAN_subnets"},
+          {"path": ["INPUT", "UBIOS_INPUT_JUMP", "UBIOS_INPUT_USER_HOOK", "UBIOS_LAN_LOCAL_USER"], "interface_match": "br0"}
+        ],
+        "earlier_rules_inside_each_project_policy_chain_before_log_drop_pair": 0,
+        "nft_query_exit": 127,
+        "installed_policy_predicates_order_and_hook_paths_confirmed": true,
+        "live_packet_enforcement_tested": false,
+        "status": "VERIFIED_LIVE_CONFIG",
+        "qualification": "The targeted follow-up resolved the initial uncertainty by tracing IPv4 hash:net leaves through list:set parents. Both intended NEW-state DROP rules and their main-LAN hook paths are installed, with log/drop at positions 1/2 inside their policy chains. This confirms live configuration, not fresh packet-level enforcement, treatment of pre-existing established sessions, a real WAN-address change, or complete router isolation."
+      }
+    },
+    "VPN_ROUTER": {
+      "inventory_model": "GL.iNet Flint 2 / GL-MT6000",
+      "live_model": "GL.iNet GL-MT6000",
+      "vendor_firmware": "4.11.2",
+      "kernel": "5.4.238",
+      "underlying_distribution": "OpenWrt",
+      "underlying_version": "21.02-SNAPSHOT",
+      "underlying_revision": "r15812+1102-46b6ee7ffc",
+      "target": "mediatek/mt7986",
+      "interfaces": [
+        {"name": "eth1", "role": "VPN_ROUTER_WAN", "operstate": "UP", "mtu": 1500, "ipv4_prefix_length": 24, "link_mbps": 2500, "duplex": "Full", "autonegotiation": "on", "link_detected": true},
+        {"name": "br-lan", "role": "VPN_LAN_GATEWAY", "operstate": "UP", "mtu": 1500, "ipv4_prefix_length": 24, "link_detected": true}
+      ],
+      "default_route": {"interface": "eth1", "gateway_role": "EDGE_LAN", "metric": 10, "protocol": "static"},
+      "project_forwarding": {
+        "source": "/proc/port_forward_rules",
+        "type": "Direct Forwarding",
+        "rules": [
+          {"transport": "tcp", "listen_role": "VPN_ROUTER_WAN", "listen_port": "18444", "destination_role": "VPN_HOST_DATA", "destination_port": "18444"},
+          {"transport": "tcp", "listen_role": "VPN_ROUTER_WAN", "listen_port": "21440-21459", "destination_role": "VPN_HOST_DATA", "destination_port": "21440-21459"},
+          {"transport": "tcp", "listen_role": "VPN_ROUTER_WAN", "listen_port": "8443", "destination_role": "VPN_HOST_DATA", "destination_port": "8443"},
+          {"transport": "tcp", "listen_role": "VPN_ROUTER_WAN", "listen_port": "21580", "destination_role": "VPN_HOST_DATA", "destination_port": "21580"},
+          {"transport": "udp", "listen_role": "VPN_ROUTER_WAN", "listen_port": "21580", "destination_role": "VPN_HOST_DATA", "destination_port": "21580"}
+        ],
+        "matching_literal_destination_rules_in_iptables_nat_filter": 0,
+        "qualification": "Vendor kernel forwarding entries exist even though the filtered ordinary iptables exports show no matching literal Pi destination rules. Empty iptables output must not be interpreted as forwarding disabled. Presence is not an end-to-end traffic test."
+      },
+      "egress_nat": {"chain": "zone_wan_postrouting", "target": "MASQUERADE", "rule_present": true, "qualification": "NAT configuration observed; no fresh packet-level translation test performed."}
+    }
+  },
+  "architecture": {
+    "internet_path": ["FOREIGN_CLIENT", "PUBLIC_WAN", "EDGE_GATEWAY", "VPN_ROUTER_WAN", "VPN_HOST_DATA", "PER_IDENTITY_WORKER", "FRENCH_INTERNET_EGRESS"],
+    "management_path": ["DEV_WORKSTATION", "MAIN_LAN", "VPN_HOST_MGMT"],
+    "nat_layers": 2,
+    "inventory_upstream_wan_count": 1,
+    "independent_wan_failover_demonstrated": false,
+    "shared_failure_domain": "The multiple transports and both Pi interfaces share the French site's upstream WAN; management Wi-Fi is not independent WAN redundancy.",
+    "pi_route_metrics_from_inventory": {"eth0": 100, "wlan0": 600},
+    "pi_inventory_link": {"interface": "eth0", "mbps": 1000, "duplex": "Full", "evidence": "OWNER_SUPPLIED_INVENTORY; replace/augment with the Pi agent live observation"},
+    "by_net_uid_egress_policy_expected_from_code": {
+      "allow_interface": "configured data interface",
+      "deny_other_interfaces": true,
+      "deny_ipv6": true,
+      "deny_private_special_ipv4": true,
+      "deny_configured_public_ingress_ipv4": true,
+      "source": "scripts/bynet_host_bundle.py:192-204",
+      "qualification": "Metrics alone do not ensure isolation. Expected UID firewall restrictions should prevent a ByNet worker falling back to management Wi-Fi. Effective Pi rules must be verified separately."
+    },
+    "public_https_return_policy_template": {
+      "routing_table": 18443,
+      "rule_priority": 18443,
+      "source_role": "VPN_HOST_DATA/32",
+      "destination_role": "MAIN_LAN_CIDR",
+      "ip_protocol": "tcp",
+      "source_port": 8443,
+      "via_role": "VPN_ROUTER_LAN",
+      "egress_interface": "eth0",
+      "changes_global_default_route": false,
+      "source": "scripts/bynet_public_lan_route.sh.example:22-27",
+      "status": "CODE_EXPECTED; installed table verification belongs to Pi audit",
+      "qualification": "18443 is the route table and rule priority, not the public HTTPS port. The template is intentionally unexecutable until private parameters are rendered."
+    }
+  },
+  "performance_limits": {
+    "reported_link_rates_are_throughput_tests": false,
+    "actual_wan_upload_download_measured": false,
+    "sustained_vpn_or_concurrent_mobile_capacity_measured": false,
+    "explanation": "WAN link negotiation at 10 Gb/s and Flint uplink at 2.5 Gb/s do not establish ISP service rates or VPN throughput. Pi data Ethernet is a reported 1 Gb/s full-duplex link. Foreign-client performance also depends on French uplink, transit, CPU/thermal state, memory, relay/crypto and workload. Full duplex does not inherently halve the 1 Gb/s per-direction link rate."
+  },
+  "provenance_corrections": [
+    {"item": "mobile_core", "latest_status": "USER_REPORTED", "value": "Android and iOS, sing-box Core 1.14.7, successful direct-IP profiles", "qualification": "Supersedes inventory's unknown Core field; does not establish full leak/load/recovery acceptance."},
+    {"item": "project_worktree", "value": "Development is a separate linked worktree from the original FamilyVPN checkout.", "qualification": "Use root's fresh Git audit for exact branch and uncommitted-source provenance."},
+    {"item": "router_isolation_chronology", "value": "Earlier router checkpoint says not applied; later WAN-controller checkpoint says separately verified UCG policies primary.", "qualification": "The current live configuration now confirms the two project NEW-state DROP rules and hook paths after tracing list:set parents. Fresh packet enforcement and WAN-change acceptance remain untested."}
+  ],
+  "dhcp_reservations_checked": false,
+  "remaining_unknowns": [
+    "Actual ISP static-address contract and measured French WAN upload/download rates",
+    "Current UniFi Network application version",
+    "Fresh packet-level verification of the installed UCG reflected-path/gateway policies, existing-session handling and WAN-change behavior",
+    "Complete Flint isolation between dedicated data LAN and main LAN",
+    "DHCP reservation/static assignment persistence for both router-forward targets",
+    "Exact physical switch-port/cable mapping beyond the supplied logical topology",
+    "Current U7-Pro address and firmware; no AP access performed",
+    "Independent external ingress, authenticated VPN traffic and client reconnection/leak tests",
+    "WAN-change, reboot, power-loss and sustained capacity acceptance; none induced by this audit"
+  ],
+  "scope_exclusions": ["HOME_CONTROL_HOST was not accessed", "No router settings were changed", "No credentials or real endpoint addresses are included", "No full configuration or ruleset export is retained"]
+}
