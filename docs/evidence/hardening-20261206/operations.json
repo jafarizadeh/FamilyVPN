@@ -1,0 +1,230 @@
+{
+  "schema_version": 1,
+  "title": "ByNet no-interruption infrastructure hardening evidence",
+  "date": "2026-12-06",
+  "timezone": "Europe/Paris",
+  "authorization": {
+    "infrastructure_hardening": true,
+    "git_publication": true,
+    "issued_profile_preservation": true,
+    "no_data_service_interruption": true,
+    "encrypted_copy_to_existing_ubuntu_destination_explicitly_approved": true,
+    "offdevice_decryption_and_restore": "DEFERRED_BY_OWNER; not executed"
+  },
+  "source_provenance": {
+    "published_infrastructure_base": "09bd2e197a60fa555084ce95c894be8766223f2e",
+    "development_head": "0f9ba285c02838a999075a22b0252db918d4a705",
+    "reviewed_source_checkpoint": "63c677c58cc8f97626dabdf7e20ced7e95329409",
+    "original_worktree_tracked_changes_preserved": true,
+    "current_development_source_and_assets_checkpointed_without_live_deployment": true
+  },
+  "continuity": {
+    "observation_start_utc": "2026-12-05T23:52:03.218917+00:00",
+    "observation_end_utc": "2026-12-06T00:10:22.189016+00:00",
+    "core_services": {
+      "bynet-api.service": {
+        "active": true,
+        "pid_unchanged": true,
+        "start_time_unchanged": true,
+        "restart_count_unchanged": true
+      },
+      "bynet-public-api.service": {
+        "active": true,
+        "pid_unchanged": true,
+        "start_time_unchanged": true,
+        "restart_count_unchanged": true
+      },
+      "bynet-public-gateway.service": {
+        "active": true,
+        "pid_unchanged": true,
+        "start_time_unchanged": true,
+        "restart_count_unchanged": true
+      },
+      "bynet-runtime.service": {
+        "active": true,
+        "pid_unchanged": true,
+        "start_time_unchanged": true,
+        "restart_count_unchanged": true
+      },
+      "bynet-ingress.service": {
+        "active": true,
+        "pid_unchanged": true,
+        "start_time_unchanged": true,
+        "restart_count_unchanged": true
+      },
+      "bynet-test-ss.service": {
+        "active": true,
+        "pid_unchanged": true,
+        "start_time_unchanged": true,
+        "restart_count_unchanged": true
+      }
+    },
+    "initial_xray_workers": 13,
+    "initial_xray_workers_still_running": 13,
+    "protected_runtime_and_gateway_config_metadata_unchanged": true,
+    "certificate_metadata": {
+      "gateway": {
+        "activation_pending": false,
+        "metadata_available": true,
+        "notAfter": "Mar  3 16:52:00 2027 GMT",
+        "notBefore": "Dec  3 16:52:01 2026 GMT",
+        "remaining_days": 87.7
+      },
+      "transport": {
+        "activation_pending": false,
+        "metadata_available": true,
+        "notAfter": "Mar  3 16:52:00 2027 GMT",
+        "notBefore": "Dec  3 16:52:01 2026 GMT",
+        "remaining_days": 87.7
+      }
+    },
+    "transport_gateway_fullchain_bytes_equal": true,
+    "backup_metadata": {
+      "directory_exists": true,
+      "generation_directory_count": 7,
+      "latest_mtime_utc": "2026-12-05T23:00:01.183988+00:00"
+    }
+  },
+  "monitor": {
+    "core_service_identity_unchanged": true,
+    "data_service_restart_performed": false,
+    "monitor_installed_sha256": "bd6ea0bd984e049b97dc2c07cc7da9ceb49779eafdea084c21173f385f3d9191",
+    "monitor_result": {
+      "checks": {
+        "backup": {
+          "code": "backup_command_succeeded_recently",
+          "severity": "ok"
+        },
+        "bynet-acme-renew.timer": {
+          "code": "active",
+          "severity": "ok"
+        },
+        "bynet-api.service": {
+          "code": "active",
+          "severity": "ok"
+        },
+        "bynet-backup.timer": {
+          "code": "active",
+          "severity": "ok"
+        },
+        "bynet-firewall.service": {
+          "code": "active",
+          "severity": "ok"
+        },
+        "bynet-ingress.service": {
+          "code": "active",
+          "severity": "ok"
+        },
+        "bynet-public-gateway.service": {
+          "code": "active",
+          "severity": "ok"
+        },
+        "bynet-runtime.service": {
+          "code": "active",
+          "severity": "ok"
+        },
+        "dns": {
+          "code": "dns_validated",
+          "severity": "ok"
+        },
+        "https": {
+          "code": "local_https_ok",
+          "severity": "ok"
+        },
+        "renewal": {
+          "code": "renewal_command_succeeded",
+          "severity": "ok"
+        },
+        "state": {
+          "code": "state_ok",
+          "severity": "ok"
+        },
+        "wan_https": {
+          "code": "not_tested",
+          "severity": "warning"
+        }
+      },
+      "expiry_code": "over_30_days",
+      "health": "ok",
+      "severity": "warning"
+    },
+    "monitor_start_exit": 0,
+    "rollback_copy_verified": true,
+    "systemd_reload_performed": false
+  },
+  "local_backup_restore": {
+    "generation_verified": true,
+    "scratch_restore_verified": true,
+    "scratch_cleanup_complete": true,
+    "live_databases_opened": false,
+    "restored_to_production": false,
+    "profile_or_counter_changes": false,
+    "copied_database_count": 2
+  },
+  "runtime_candidate": {
+    "candidate_release": "20261206-admission-hardening1",
+    "source_files": 18,
+    "modified_source_files": [
+      "backend/bynet/admission.py",
+      "backend/bynet/runtime.py"
+    ],
+    "syntax_checked_with_target_python": true,
+    "active_runtime_identity_and_working_directory_unchanged": true,
+    "activated": false,
+    "service_or_profile_changes": false
+  },
+  "encrypted_offdevice_copy": {
+    "atomic_publication_fsynced": true,
+    "automatic_export_timer_enabled": false,
+    "ciphertext_files_verified": 3,
+    "encrypted_offdevice_copy_created": true,
+    "existing_generations_pruned": 0,
+    "offdevice_decryption_and_restore_verified": false,
+    "offsite_location": false,
+    "private_key_transferred": false,
+    "public_recipient_matches_owner_record": true,
+    "receipt_size_and_sha256_verified": true
+  },
+  "tests": {
+    "full_offline_suite": {
+      "tests": 836,
+      "skipped": 9,
+      "result": "PASS",
+      "skips": {
+        "caddy_unavailable": 2,
+        "xray_opt_in_integration": 7
+      }
+    },
+    "admission_and_runtime_focused": {
+      "tests": 36,
+      "result": "PASS"
+    },
+    "monitor_focused": {
+      "tests": 28,
+      "result": "PASS"
+    },
+    "exact_installed_runtime_source_plus_two_file_patch": {
+      "tests": 36,
+      "result": "PASS",
+      "base_release": "20261204-recovery2b"
+    },
+    "target_python_syntax_check": "PASS on 18 staged Python sources",
+    "external_mobile_or_throughput_test": false
+  },
+  "dhcp_evidence": "dhcp-observation.json",
+  "profile_protection": {
+    "issued_profile_files_modified": false,
+    "uuid_endpoint_port_tls_dns_mtu_changes": false,
+    "live_database_restoration": false,
+    "quota_reset_or_reconciliation": false,
+    "private_profile_directory_ignored_in_tracked_gitignore_and_common_local_exclude": true,
+    "private_key_export_or_transfer": false
+  },
+  "limits": [
+    "The admission fix is tested and staged but inactive; the running controller still uses its prior code.",
+    "Before/after process identity checks do not measure packet loss or prove an uninterrupted external phone session.",
+    "Certificate checks concern published public certificate files and the existing local portal monitor; individual VPN workers were not probed.",
+    "The first encrypted backup is off-Pi at the same site, transport-verified only, with no scheduled export or automated retention.",
+    "The operator accepted use of the current ISP public exit address; a guaranteed static public allocation is not established."
+  ]
+}

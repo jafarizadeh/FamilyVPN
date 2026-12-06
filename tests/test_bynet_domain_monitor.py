@@ -19,6 +19,7 @@ m = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(m)
 HOST = "monitor.example.test"
 NOW = 1800000000
+BOOT_AGE_US = 40 * 3600 * 1_000_000
 SECRET = "synthetic-secret-token=https://example.test/?token=DO-NOT-EMIT"
 LOCAL = ("192.168.50.10", 8443)
 
@@ -38,12 +39,19 @@ class MonitorTests(unittest.TestCase):
         self.process = patch.object(m.subprocess, "Popen", side_effect=AssertionError("no subprocess probes")).start()
         self.socket = patch.object(m.socket, "socket", side_effect=AssertionError("no network")).start()
         self.command = patch.object(m, "bounded_command", side_effect=self.command_output).start()
+        self.monotonic_ns = patch.object(m.time, "monotonic_ns", return_value=BOOT_AGE_US * 1000).start()
+        self.backup_properties = {
+            "LoadState": "loaded", "ActiveState": "inactive", "Result": "success",
+            "ExecMainStatus": "0", "ExecMainExitTimestampMonotonic": str(BOOT_AGE_US - 1_000_000),
+        }
         self.https = patch.object(m, "https_probe", return_value=(200, NOW + 60 * 86400)).start()
 
     def command_output(self, args):
         if args[0] == "/usr/bin/dig":
             return dns_text()
         unit = args[4]
+        if unit == m.BACKUP_SERVICE:
+            return "".join(f"{key}={value}\n" for key, value in self.backup_properties.items())
         if unit == m.RENEW_SERVICE:
             return ("LoadState=loaded\nActiveState=inactive\nResult=success\n"
                     "ExecMainStatus=0\nExecMainStartTimestampMonotonic=1000000\n")
@@ -65,7 +73,12 @@ class MonitorTests(unittest.TestCase):
         self.assertEqual(result["transition"]["health"], "initial")
         self.assertEqual(result["timestamp"], "2027-01-15T08:00:00+00:00")
         calls = [call.args[0] for call in self.command.call_args_list]
-        self.assertEqual(len(calls), 9)
+        self.assertEqual(len(calls), 11)
+        self.assertIn(["/usr/bin/systemctl", "--system", "--no-pager", "show", m.BACKUP_TIMER,
+                       "--property=LoadState,ActiveState"], calls)
+        self.assertIn(["/usr/bin/systemctl", "--system", "--no-pager", "show", m.BACKUP_SERVICE,
+                       "--property=LoadState,ActiveState,Result,ExecMainStatus,ExecMainExitTimestampMonotonic"], calls)
+        self.assertEqual(result["checks"]["backup"], m.check("backup_command_succeeded_recently"))
         for args in calls[:2]:
             for flag in ("-r", "+dnssec", "+adflag", "+nocdflag", "+time=2", "+tries=1"):
                 self.assertIn(flag, args)
@@ -224,10 +237,48 @@ class MonitorTests(unittest.TestCase):
         self.assertEqual(result["expiry"]["code"], "within_7_days")
 
     def test_service_and_timer_failures(self):
-        for unit in (*m.SERVICES, m.RENEW_TIMER):
+        for unit in (*m.SERVICES, m.RENEW_TIMER, m.BACKUP_TIMER):
             with self.subTest(unit=unit):
                 self.command.side_effect = lambda args: "LoadState=loaded\nActiveState=inactive\n" if unit in args else self.command_output(args)
                 self.assertEqual(self.run_monitor()["checks"][unit]["severity"], "critical")
+
+    def test_backup_age_boundary_and_recovery(self):
+        field = "ExecMainExitTimestampMonotonic"
+        threshold = BOOT_AGE_US - 36 * 3600 * 1_000_000
+        self.backup_properties[field] = str(threshold)
+        self.assertEqual(self.run_monitor()["checks"]["backup"], m.check("backup_command_succeeded_recently"))
+        self.backup_properties[field] = str(threshold - 1)
+        result = self.run_monitor()
+        self.assertEqual(result["checks"]["backup"], m.check("backup_completion_stale", "critical"))
+        self.assertEqual(result["transition"]["health"], "failure")
+        self.backup_properties[field] = str(BOOT_AGE_US)
+        self.assertEqual(self.run_monitor()["transition"]["health"], "recovery")
+
+    def test_backup_no_retained_completion_across_boot_grace(self):
+        self.backup_properties["ExecMainExitTimestampMonotonic"] = "0"
+        self.monotonic_ns.return_value = m.BACKUP_MAX_AGE_US * 1000
+        self.assertEqual(self.run_monitor()["checks"]["backup"], m.check("backup_no_recorded_completion", "warning"))
+        self.monotonic_ns.return_value += 1000
+        self.assertEqual(self.run_monitor()["checks"]["backup"], m.check("backup_no_recorded_completion", "critical"))
+
+    def test_backup_last_result_and_unavailable_metadata(self):
+        defaults = self.backup_properties.copy()
+        for field, value, code, severity in (
+            ("Result", "timeout", "backup_command_failed", "critical"),
+            ("ExecMainStatus", "1", "backup_command_failed", "critical"),
+            ("ActiveState", "activating", "backup_running", "warning"),
+            ("ActiveState", "active", "backup_state_unexpected", "critical"),
+            ("LoadState", "not-found", "backup_missing", "critical"),
+            ("ExecMainExitTimestampMonotonic", str(BOOT_AGE_US + 1), "backup_check_unavailable", "critical"),
+            ("ExecMainExitTimestampMonotonic", SECRET, "backup_check_unavailable", "critical"),
+        ):
+            with self.subTest(field=field, code=code):
+                self.backup_properties = {**defaults, field: value}
+                result = self.run_monitor()
+                self.assertEqual(result["checks"]["backup"], m.check(code, severity))
+                self.assert_private(result)
+        del self.backup_properties["ExecMainStatus"]
+        self.assertEqual(self.run_monitor()["checks"]["backup"], m.check("backup_check_unavailable", "critical"))
 
     def test_renewal_never_run_failed_running_and_unavailable(self):
         for replacement, expected, severity in (

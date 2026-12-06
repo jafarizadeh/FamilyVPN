@@ -136,6 +136,48 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(self.store.status(second)["enforcement"], "available")
         self.assertTrue(self.store.db.execute("SELECT closed FROM epochs WHERE id=?", (epoch,)).fetchone()[0])
 
+    def test_gate_outage_withdraws_acknowledgement_and_preserves_sessions(self):
+        identity, epoch, worker = self.attach()
+        self.controller.admission_options = ("/run/fixture/gate.sock", 1, 1)
+        self.controller.admission = mock.Mock()
+        self.controller.admission.healthy.return_value = True
+        with mock.patch.object(runtime, "stats", return_value=(10, 20)):
+            self.controller.tick()
+        self.assertEqual(self.store.status(identity)["enforcement"], "available")
+
+        pending = self.store.create(REQUEST)[0]["id"]
+        self.controller.stop_event.clear()
+        self.controller.admission.healthy.return_value = False
+        with mock.patch.object(runtime, "stats", return_value=(20, 40)), \
+             mock.patch.object(self.controller, "_admit") as admit:
+            self.controller.tick()
+            admit.assert_not_called()
+        row = self.store.get(identity)
+        self.assertEqual(self.store.status(identity)["enforcement"], "unavailable")
+        self.assertEqual((row["current_epoch"], row["used_bytes"], row["reserved_bytes"]), (epoch, 60, 0))
+        self.assertIsNone(row["lease_until"])
+        self.assertIsNone(row["runtime_revision"])
+        self.assertIsNone(self.store.get(pending)["current_epoch"])
+        self.assertEqual(len(worker.renewed), 2)
+        self.assertFalse(worker.stopped)
+
+        self.controller.admission.healthy.return_value = True
+        with mock.patch.object(runtime, "stats", return_value=(25, 45)), \
+             mock.patch.object(self.controller, "_admit") as admit:
+            self.controller.tick()
+        self.assertEqual([call.args[0]["id"] for call in admit.call_args_list], [pending])
+        self.assertIs(self.controller.workers[identity][1], worker)
+        self.assertEqual(self.store.get(identity)["current_epoch"], epoch)
+        self.assertEqual(self.store.status(identity)["enforcement"], "available")
+        self.assertEqual(self.store.status(identity)["used_bytes"], 70)
+
+        self.controller.admission.healthy.return_value = False
+        self.store.mutate(identity, "revoke", {})
+        with mock.patch.object(runtime, "stats", return_value=(25, 45)):
+            self.controller.tick()
+        self.assertTrue(worker.stopped)
+        self.assertEqual(self.store.status(identity)["status"], "revoked")
+
     def test_quota_stops_only_affected_worker(self):
         first, _, a = self.attach(quota_bytes=25)
         second, _, b = self.attach()

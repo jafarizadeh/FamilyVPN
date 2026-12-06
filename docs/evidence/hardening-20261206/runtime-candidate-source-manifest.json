@@ -1,0 +1,113 @@
+{
+  "base_release": "20261204-recovery2b",
+  "source_files": [
+    {
+      "source": "backend/__init__.py",
+      "installed_baseline_sha256": "8bee111a6aca07143b8daf528653f0e7cfcc9902b1f100bb44ea9f7d53cbaf4e",
+      "candidate_sha256": "8bee111a6aca07143b8daf528653f0e7cfcc9902b1f100bb44ea9f7d53cbaf4e",
+      "modified": false
+    },
+    {
+      "source": "backend/bynet/__init__.py",
+      "installed_baseline_sha256": "2025ce7d886a65f64c59d0b4263a695860e8aaba19ff19f0f391f30406a654ee",
+      "candidate_sha256": "2025ce7d886a65f64c59d0b4263a695860e8aaba19ff19f0f391f30406a654ee",
+      "modified": false
+    },
+    {
+      "source": "backend/bynet/admission.py",
+      "installed_baseline_sha256": "798eb28810e7a8af31088cc1480daf9c26314146018e36c0b05bfd426ab1ef5a",
+      "candidate_sha256": "89037d3a5ef7f463408d2228152de0eccd9079316670bac174247d45347dc295",
+      "modified": true
+    },
+    {
+      "source": "backend/bynet/bandwidth.py",
+      "installed_baseline_sha256": "5b93d57777d28adea3d88b812f0eb9ce2fe923a79600c917237c5adee543284d",
+      "candidate_sha256": "5b93d57777d28adea3d88b812f0eb9ce2fe923a79600c917237c5adee543284d",
+      "modified": false
+    },
+    {
+      "source": "backend/bynet/cli.py",
+      "installed_baseline_sha256": "98f593e37fc7eef35397c4ac8b8dade755ade8488f1f259d78922fca1e196dca",
+      "candidate_sha256": "98f593e37fc7eef35397c4ac8b8dade755ade8488f1f259d78922fca1e196dca",
+      "modified": false
+    },
+    {
+      "source": "backend/bynet/errors.py",
+      "installed_baseline_sha256": "7145ee271d2941bf4c88ca69e0e6abb4886350099d06b55f1943b14ffa0943b3",
+      "candidate_sha256": "7145ee271d2941bf4c88ca69e0e6abb4886350099d06b55f1943b14ffa0943b3",
+      "modified": false
+    },
+    {
+      "source": "backend/bynet/guard.py",
+      "installed_baseline_sha256": "30d604d24830a134d5ff9ac9ed369f1abe009ae3fed08d52636687760604c2da",
+      "candidate_sha256": "30d604d24830a134d5ff9ac9ed369f1abe009ae3fed08d52636687760604c2da",
+      "modified": false
+    },
+    {
+      "source": "backend/bynet/http.py",
+      "installed_baseline_sha256": "28b8d0b363e3cf52aa936ccc031c87c954950ece229348267d4b7f585540d04a",
+      "candidate_sha256": "28b8d0b363e3cf52aa936ccc031c87c954950ece229348267d4b7f585540d04a",
+      "modified": false
+    },
+    {
+      "source": "backend/bynet/ingress.py",
+      "installed_baseline_sha256": "6bbf0acbbc9222e54e6eeb55f6c1bb69388c20a31c7e88cdd7cdab29523c8b6f",
+      "candidate_sha256": "6bbf0acbbc9222e54e6eeb55f6c1bb69388c20a31c7e88cdd7cdab29523c8b6f",
+      "modified": false
+    },
+    {
+      "source": "backend/bynet/private.py",
+      "installed_baseline_sha256": "79e1620f12cba959490274449d4fbe5ccbaf2c41c10d5549b1fcc0ca123535fe",
+      "candidate_sha256": "79e1620f12cba959490274449d4fbe5ccbaf2c41c10d5549b1fcc0ca123535fe",
+      "modified": false
+    },
+    {
+      "source": "backend/bynet/profile.py",
+      "installed_baseline_sha256": "22981602e63c6abb4b91fc9ae689ccab45e643a19e006805a72475d03589a75c",
+      "candidate_sha256": "22981602e63c6abb4b91fc9ae689ccab45e643a19e006805a72475d03589a75c",
+      "modified": false
+    },
+    {
+      "source": "backend/bynet/runtime.py",
+      "installed_baseline_sha256": "09cf3929657ffb7d32efb7c5d24fbc15ba2d9fab55c32b79a6196b0dc8c6b704",
+      "candidate_sha256": "b362337d4dbd91a71eaf18fa138f36f36ec969568e2dc4035794d37a747e47bc",
+      "modified": true
+    },
+    {
+      "source": "backend/bynet/state.py",
+      "installed_baseline_sha256": "766aec6f6c4954de0b770b9f323697cd6e63a531e91b90ce3c0824bd3fdd8a26",
+      "candidate_sha256": "766aec6f6c4954de0b770b9f323697cd6e63a531e91b90ce3c0824bd3fdd8a26",
+      "modified": false
+    },
+    {
+      "source": "scripts/bynet_admin.py",
+      "installed_baseline_sha256": "449dcc3eab5f80801b3a0ab75f49edb40b8310df7818774c324c58304d466f15",
+      "candidate_sha256": "449dcc3eab5f80801b3a0ab75f49edb40b8310df7818774c324c58304d466f15",
+      "modified": false
+    },
+    {
+      "source": "scripts/bynet_domain_profile.py",
+      "installed_baseline_sha256": "53c7845cbf4f48ed1886cc6c40c023c14006e2150e15dc82457172ca2c030ac2",
+      "candidate_sha256": "53c7845cbf4f48ed1886cc6c40c023c14006e2150e15dc82457172ca2c030ac2",
+      "modified": false
+    },
+    {
+      "source": "scripts/bynet_ingress.py",
+      "installed_baseline_sha256": "71a1522c2591c0f83b36e3750edc7a2217ab7287baa474a545411820dfe947fb",
+      "candidate_sha256": "71a1522c2591c0f83b36e3750edc7a2217ab7287baa474a545411820dfe947fb",
+      "modified": false
+    },
+    {
+      "source": "scripts/external_client_profile.py",
+      "installed_baseline_sha256": "1f2857444b957a7d2b01336050ebe7de216f1e972042a76b912ab61750727885",
+      "candidate_sha256": "1f2857444b957a7d2b01336050ebe7de216f1e972042a76b912ab61750727885",
+      "modified": false
+    },
+    {
+      "source": "scripts/generate_client_profile.py",
+      "installed_baseline_sha256": "234ada8e6e6f5db7c605e15b9551ece692422d5ccef214ee3e08ad5d4965aa6f",
+      "candidate_sha256": "234ada8e6e6f5db7c605e15b9551ece692422d5ccef214ee3e08ad5d4965aa6f",
+      "modified": false
+    }
+  ]
+}

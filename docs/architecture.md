@@ -4,6 +4,8 @@
 
 The [ByNet infrastructure reference](bynet-infrastructure.md), [Persian companion](bynet-infrastructure-fa.md), and [6 December 2026 evidence](evidence/infrastructure-20261206/README.md) document the observed topology, forwarding at both routers, service boundaries, selective HTTPS return path, component releases and open acceptance items. They distinguish live observations, operator reports, source expectations and historical checkpoints.
 
+For the applied reliability changes, inactive runtime candidate and dashboard handoff, see the [6 December hardening record](bynet-infrastructure-hardening-20261206.md).
+
 ## Original candidate design
 
 Three candidate connection paths; no chained VPNs:

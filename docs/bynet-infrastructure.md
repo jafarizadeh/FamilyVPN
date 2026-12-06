@@ -4,6 +4,8 @@
 
 [Persian companion](bynet-infrastructure-fa.md) · [Evidence bundle and reading guide](evidence/infrastructure-20261206/README.md)
 
+**Later follow-up:** the [same-day hardening handoff](bynet-infrastructure-hardening-20261206.md) records new DHCP, restore and monitor evidence. This document retains its original observation window.
+
 ## 1. Purpose, evidence and publication boundary
 
 ByNet provides authenticated Internet access through the operator's French connection for authorized users outside France. The current delivery client is sing-box on Android and iOS. The desired product properties are easy connection, useful sustained performance, recovery after interruption and a consistent French public exit address. Access to private laboratory or home resources is not the current requirement; private-network isolation remains intentional.

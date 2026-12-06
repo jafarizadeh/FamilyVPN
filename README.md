@@ -2,6 +2,10 @@
 
 Private, owner-operated connectivity through the French Internet connection for authorized users outside France. Development uses existing VPN engines; the current mobile delivery path uses maintained sing-box clients.
 
+## Infrastructure hardening handoff — 6 December 2026
+
+The [hardening handoff](docs/bynet-infrastructure-hardening-20261206.md), [Persian report](docs/bynet-infrastructure-hardening-20261206-fa.md), and [operation evidence](docs/evidence/hardening-20261206/README.md) record the active backup-monitor improvement, successful local scratch restore, first verified encrypted copy on Ubuntu, DHCP reservations and preservation of running service identities. The admission fix is tested and staged in an **inactive** release; activating the running controller remains a separate maintenance step. The owner accepted the current ISP exit address and deferred decryption of the off-device copy. This checkpoint also brings the existing development source into Git without deploying its dashboard assets.
+
 ## Current infrastructure reference — 6 December 2026
 
 The [complete infrastructure and connectivity reference](docs/bynet-infrastructure.md), its [Persian companion](docs/bynet-infrastructure-fa.md), and the [sanitized observation records](docs/evidence/infrastructure-20261206/README.md) describe the actual device roles, two-router forwarding path, Pi data/management routing, service ports, release provenance, resource limits, maintenance jobs and remaining acceptance checks.

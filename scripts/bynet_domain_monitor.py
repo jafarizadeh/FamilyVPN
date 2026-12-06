@@ -31,6 +31,9 @@ SERVICES = (
 )
 RENEW_TIMER = "bynet-acme-renew.timer"
 RENEW_SERVICE = "bynet-acme-renew.service"
+BACKUP_TIMER = "bynet-backup.timer"
+BACKUP_SERVICE = "bynet-backup.service"
+BACKUP_MAX_AGE_US = 36 * 3600 * 1_000_000
 EXPIRY_CODES = ("unknown", "over_30_days", "within_30_days", "within_14_days",
                 "within_7_days", "within_1_day", "expired")
 SEVERITIES = {"ok": 0, "warning": 1, "critical": 2}
@@ -197,6 +200,33 @@ def system_properties(unit, properties):
     return values
 
 
+def backup_status():
+    values = system_properties(BACKUP_SERVICE, (
+        "LoadState", "ActiveState", "Result", "ExecMainStatus", "ExecMainExitTimestampMonotonic"))
+    if values["LoadState"] != "loaded":
+        return check("backup_missing", "critical")
+    if values["ActiveState"] in ("activating", "deactivating"):
+        return check("backup_running", "warning")
+    if values["Result"] != "success" or values["ExecMainStatus"] != "0":
+        return check("backup_command_failed", "critical")
+    if values["ActiveState"] != "inactive":
+        return check("backup_state_unexpected", "critical")
+    timestamp = values["ExecMainExitTimestampMonotonic"]
+    if not re.fullmatch(r"[0-9]{1,20}", timestamp):
+        raise ProbeError()
+    completed_us = int(timestamp)
+    # systemd's monotonic timestamps are microseconds in this boot's clock domain.
+    now_us = time.monotonic_ns() // 1000
+    if completed_us > now_us:
+        raise ProbeError()
+    if completed_us == 0:
+        severity = "critical" if now_us > BACKUP_MAX_AGE_US else "warning"
+        return check("backup_no_recorded_completion", severity)
+    if now_us - completed_us > BACKUP_MAX_AGE_US:
+        return check("backup_completion_stale", "critical")
+    return check("backup_command_succeeded_recently")
+
+
 def expiry_status(expiry, now):
     days = (expiry - now) / 86400
     if not math.isfinite(days):
@@ -243,7 +273,7 @@ def run_checks(host, now, local_gateway=None):
             checks["https"] = check(prefix + "https_failed", "critical")
     else:
         checks["https"] = check("https_skipped_dns", "critical")
-    for unit in (*SERVICES, RENEW_TIMER):
+    for unit in (*SERVICES, RENEW_TIMER, BACKUP_TIMER):
         try:
             values = system_properties(unit, ("LoadState", "ActiveState"))
             active = values == {"LoadState": "loaded", "ActiveState": "active"}
@@ -269,6 +299,10 @@ def run_checks(host, now, local_gateway=None):
             checks["renewal"] = check("renewal_command_succeeded")
     except Exception:
         checks["renewal"] = check("renewal_check_failed", "critical")
+    try:
+        checks["backup"] = backup_status()
+    except Exception:
+        checks["backup"] = check("backup_check_unavailable", "critical")
     return checks, expiry
 
 

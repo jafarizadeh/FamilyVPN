@@ -4,6 +4,7 @@ No authenticated-byte claim: a grant with no subsequent traffic is uncertain.
 The operator must enforce the ingress-only TCP path before enabling this pair.
 """
 import asyncio
+import errno
 import os
 from pathlib import Path
 import socket
@@ -20,6 +21,11 @@ WIRE_SIZE = 6
 GRANTED = b"\x01"
 DEADLINE = 1.0
 BACKLOG = 64
+ACCEPT_RETRY_DELAY = .25
+RETRYABLE_ACCEPT_ERRORS = {
+    errno.EINTR, errno.EAGAIN, errno.ECONNABORTED, errno.EMFILE, errno.ENFILE,
+    errno.ENOBUFS, errno.ENOMEM,
+}
 
 
 def configuration(path, uid, gid=None):
@@ -126,6 +132,7 @@ class Server:
         self.store_factory, self.port_start, self.config_hash = store_factory, port_start, config_hash
         self.reclaim_stale = reclaim_stale
         self.stop = threading.Event()
+        self.accept_failed = threading.Event()
         self.listener = self.thread = self.active = None
         self.directory = self.inode = None
 
@@ -208,23 +215,43 @@ class Server:
             # Generic EOF denial. No data, identities, paths or exceptions logged.
             pass
 
+    def healthy(self):
+        return (self.thread is not None and self.thread.is_alive()
+                and not self.stop.is_set() and not self.accept_failed.is_set())
+
     def _run(self, gate, listener):
         try:
             while not self.stop.is_set():
                 try:
                     conn, _ = listener.accept()
                 except socket.timeout:
+                    self.accept_failed.clear()
                     continue
-                except OSError:
-                    break
+                except OSError as exc:
+                    self.accept_failed.set()
+                    if self.stop.is_set() or exc.errno not in RETRYABLE_ACCEPT_ERRORS:
+                        break
+                    self.stop.wait(ACCEPT_RETRY_DELAY)
+                    continue
+                self.accept_failed.clear()
                 with conn:
                     self.active = conn
-                    self._serve(conn, gate)
-                    self.active = None
+                    try:
+                        self._serve(conn, gate)
+                    finally:
+                        self.active = None
         except Exception:
             pass
         finally:
-            gate.store.close()
+            self.accept_failed.set()
+            # Release pending clients when a terminal fault leaves nobody accepting.
+            # Only the owning controller removes the inode-checked socket path.
+            try:
+                listener.close()
+            except OSError:
+                pass
+            finally:
+                gate.store.close()
 
     def close(self):
         self.stop.set()

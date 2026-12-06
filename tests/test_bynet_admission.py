@@ -1,6 +1,7 @@
 """Synthetic proof and protocol tests; no production state or credentials."""
 import asyncio
 import contextlib
+import errno
 import os
 from pathlib import Path
 import socket
@@ -150,6 +151,45 @@ class ProtocolTests(unittest.TestCase):
             self.assertEqual(result,b"");gate.grant.assert_not_called()
         result,gate=self.serve(admission.request_bytes(PORT),uid=os.geteuid()+1)
         self.assertEqual(result,b"");gate.grant.assert_not_called()
+
+
+class ListenerTests(unittest.TestCase):
+    def setUp(self):
+        self.server = admission.Server("/run/fixture/gate.sock", 1, 1, None, PORT, HASH)
+        self.server.thread = threading.current_thread()
+        self.gate = mock.Mock()
+        self.listener = mock.Mock()
+
+    def test_resource_pressure_backs_off_and_resumes_on_same_listener(self):
+        conn = mock.MagicMock()
+        self.listener.accept.side_effect = [
+            OSError(errno.EMFILE, "fixture"), OSError(errno.ENFILE, "fixture"),
+            (conn, None), OSError(errno.EBADF, "fixture"),
+        ]
+        def waiting(seconds):
+            self.assertGreater(seconds, 0)
+            self.assertFalse(self.server.healthy())
+        def serving(client, gate):
+            self.assertTrue(self.server.healthy())
+            self.assertIs(client, conn)
+            self.assertIs(gate, self.gate)
+        with mock.patch.object(self.server.stop, "wait", side_effect=waiting) as wait, \
+             mock.patch.object(self.server, "_serve", side_effect=serving) as serve:
+            self.server._run(self.gate, self.listener)
+        self.assertEqual(wait.call_count, 2)
+        serve.assert_called_once_with(conn, self.gate)
+        self.assertEqual(self.listener.accept.call_count, 4)
+        self.listener.close.assert_called_once_with()
+        self.assertFalse(self.server.healthy())
+        self.gate.store.close.assert_called_once_with()
+
+    def test_shutdown_interrupts_retry_without_another_accept(self):
+        self.listener.accept.side_effect = OSError(errno.EMFILE, "fixture")
+        with mock.patch.object(self.server.stop, "wait", side_effect=lambda _: self.server.stop.set()):
+            self.server._run(self.gate, self.listener)
+        self.listener.accept.assert_called_once_with()
+        self.assertFalse(self.server.healthy())
+        self.gate.store.close.assert_called_once_with()
 
 
 class RelayTests(unittest.IsolatedAsyncioTestCase):

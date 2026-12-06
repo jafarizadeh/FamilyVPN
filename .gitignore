@@ -35,3 +35,6 @@ recipient.json
 recipient-public.asc
 recovery-keyring/
 offdevice-backup/
+
+# Issued connection profiles stay private, including JSON exports.
+/Private Profiles/

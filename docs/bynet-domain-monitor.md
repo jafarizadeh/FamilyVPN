@@ -45,7 +45,7 @@ HTTPS requests. It never repairs, renews, reloads, restarts, or changes network 
 - Read `LoadState` and `ActiveState` using fixed, read-only `systemctl show`
   commands for `bynet-api.service`, `bynet-runtime.service`,
   `bynet-ingress.service`, `bynet-public-gateway.service`,
-  `bynet-firewall.service` and `bynet-acme-renew.timer`. All must be loaded and
+  `bynet-firewall.service`, `bynet-acme-renew.timer` and `bynet-backup.timer`. All must be loaded and
   active. This template assumes the complete ByNet stack, including the public
   gateway, is installed; missing components are critical. Active state does not
   prove that the underlying application, firewall, or timer schedule is correct.
@@ -57,6 +57,26 @@ HTTPS requests. It never repairs, renews, reloads, restarts, or changes network 
   nothing to renew; this is **not proof of an actual renewal or deployment**.
   Systemd history can reset across boots or unit unloading. No freshness claim
   or renewal-history audit is made. Use served certificate expiry independently.
+
+- Check the last completion of the daily SQLite backup through read-only systemd
+  service properties. A loaded, inactive oneshot with a successful result, zero
+  exit status and a recorded exit in the last 36 hours reports
+  `backup_command_succeeded_recently`. The 36-hour window allows 12 hours
+  beyond the nominal daily interval. An older success reports
+  `backup_completion_stale` (critical). A failed command is critical, even if its
+  exit was recent. While a job is activating or deactivating, the check reports
+  `backup_running` (warning) until systemd retains the result.
+- Exit timestamps and elapsed ages use the current boot's monotonic clock, which
+  excludes suspension. A zero exit timestamp reports
+  `backup_no_recorded_completion`. It can arise before the first run, following
+  reboot or after systemd discards service history. This is a warning through the
+  first 36 hours of boot uptime and critical thereafter. Missing units, unreadable
+  properties, invalid or future timestamps, and unexpected unit states are
+  critical. The backup timer has its own check. Independently stopping the timer
+  is critical even when the previous command succeeded.
+- The check opens no database, manifest, backup payload or key. Its result
+  describes the retained command outcome. A manual service run also updates
+  that outcome. Off-device delivery and restore require separate verification.
 
 Each subprocess has a four-second deadline, 16 KiB stdout cap, discarded stderr,
 and kill/reap cleanup. Dig also has a two-second, single-attempt limit. TCP connect

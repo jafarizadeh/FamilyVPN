@@ -1,0 +1,33 @@
+{
+  "observation_date": "2026-12-06",
+  "timezone": "Europe/Paris",
+  "scope": "Configured IPv4 DHCP reservations for the two internal port-forwarding targets and the VPN host management interface.",
+  "observations": [
+    {
+      "endpoint": "VPN router WAN",
+      "server": "Main gateway",
+      "evidence": "The active dnsmasq daemon referenced generated DHCP configuration containing an explicit address-and-MAC reservation for this target.",
+      "identity_check": "The reserved MAC matched the gateway's complete cached neighbour entry for the target.",
+      "configured_reservation": "verified"
+    },
+    {
+      "endpoint": "VPN host Ethernet data interface",
+      "server": "VPN router",
+      "evidence": "The OpenWrt UCI DHCP configuration contained one host entry with the target IPv4 address and a specified MAC.",
+      "identity_check": "The reserved MAC matched the current Ethernet data interface MAC read on the VPN host.",
+      "configured_reservation": "verified"
+    },
+    {
+      "endpoint": "VPN host management interface",
+      "server": "Main gateway",
+      "evidence": "The active dnsmasq daemon referenced generated DHCP configuration containing an explicit address-and-MAC reservation for this target.",
+      "identity_check": "The reserved MAC matched the gateway's complete cached neighbour entry for the target.",
+      "configured_reservation": "verified"
+    }
+  ],
+  "method": "Read-only inspection of DHCP configuration, existing neighbour metadata and one interface attribute. The address and MAC comparisons took place privately.",
+  "acceptance_limits": [
+    "No DHCP lease request, renewal, packet-level assignment test or reboot was performed. Future lease and restart behaviour remains untested.",
+    "The current ISP egress address is accepted for the deployment. These internal DHCP checks do not establish a static public ISP address."
+  ]
+}

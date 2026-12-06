@@ -416,6 +416,9 @@ class Controller:
                                        gated=bool(self.admission_options))
             path.unlink(missing_ok=True)
 
+    def _admission_available(self):
+        return self.admission_options is None or (self.admission is not None and self.admission.healthy())
+
     def tick(self):
         require(self.ready, "unavailable", "Runtime is not started.", 503)
         cycle_start = time.monotonic()
@@ -452,7 +455,7 @@ class Controller:
                 self._stop(row)
             elif (row["id"] not in self.workers and not admitted and not self.stop_event.is_set()
                   and time.monotonic() - cycle_start < 1
-                  and time.monotonic() >= self.retry_after.get(row["id"], 0)):
+                  and time.monotonic() >= self.retry_after.get(row["id"], 0) and self._admission_available()):
                 admitted = True
                 self.next_slot = (row["slot"] + 1) % MAX_DEVICES
                 try:
@@ -479,8 +482,14 @@ class Controller:
                     worker.renew(seconds)
                     expiry = self.store.expiry(current)
                     worker.scheduled_expiry = expiry if expiry is not None and abs(seconds - (expiry - now)) < .001 else None
-                    self.store.db.execute("UPDATE devices SET runtime_revision=revision,lease_until=?,runtime_config_hash=? WHERE id=?",
-                                          (now + seconds, self.settings.fingerprint(), row["id"]))
+                    if self._admission_available():
+                        self.store.db.execute("UPDATE devices SET runtime_revision=revision,lease_until=?,runtime_config_hash=? WHERE id=?",
+                                              (now + seconds, self.settings.fingerprint(), row["id"]))
+                    else:
+                        # Keep accounting and policy-bounded guards for established streams.
+                        # Withdraw the acknowledgement used by the gate and profile renderer.
+                        self.store.db.execute("UPDATE devices SET runtime_revision=NULL,lease_until=NULL,runtime_config_hash=NULL WHERE id=?",
+                                              (row["id"],))
             except Error as exc:
                 uncertain = exc.code != "policy_denied"
                 self._stop(row, uncertain=uncertain, reason="runtime_unavailable" if uncertain else None)
