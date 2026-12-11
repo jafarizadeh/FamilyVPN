@@ -1,0 +1,60 @@
+{
+  "base_sha256": {
+    "backend/bynet/recovery_history.py": "82b76d67201df6671222599cf293c1bde515330ed8597bb6e06795deb8ae2403",
+    "backend/bynet/state.py": "1d454f7a033083a692d1d9553a563db089ef707913ed8f68efe26a12d304103e",
+    "backend/static/bynet.js": "516b0e210e2b229dace3d0b000ff5605eaaef8c27ef3a79dc60e6af35a98ea51",
+    "backend/static/bynet.css": "05aa51ac2f0afcec1c93f427d6577163acda27f0cee813b7826aab62b072a80a",
+    "backend/static/client/portal.js": "0e319871571fb054530092b09b5c2c3e816afa4ff66eb29153b4e2c260818ccf",
+    "backend/static/client/portal.css": "13b19d6ae6e07397a933d4282ff71515d8ba150cd76a166e9128bc9a15e3c333",
+    "backend/static/client/sw.js": "f4738a973d43f365fd982afd4f1df9d675ec7f2335696121fe953388e92a1239"
+  },
+  "candidate_sha256": {
+    "backend/bynet/recovery_history.py": "780446cc941108852eba51cdf6e604c75b462c0d54ca2aac396adb187d064b81",
+    "backend/bynet/state.py": "03cebb98495a36a3a5efd6850548758e37c10e696448e11ad1016b746a35b3c8",
+    "backend/static/bynet.js": "e630636c6556d0a8f446676329834967f67d848c8aae2ca4331fb438a7342e4d",
+    "backend/static/bynet.css": "80a79c5c4108d4844a1a911a8aaf04677de15e052ccf5ca213ffdf5f31cbb377",
+    "backend/static/client/portal.js": "4e0324a2d216f35bfc0f4d09021dc1db0ad92b196731cc1c324e2a0b1a4a8835",
+    "backend/static/client/portal.css": "d287f31312097b33ca2c03d7f445947edbe99b73a06af9cbc5cd5491e0d84f8d",
+    "backend/static/client/sw.js": "2ca4a68ca57b4620b58a738bf584cdba22612ba29a8b733768490926f327d86e"
+  },
+  "tests_run": 184,
+  "tests_passed": 183,
+  "optional_skipped": 1,
+  "browser_asset_tests_passed": 4,
+  "detached_qualification": {
+    "snapshot_accounts": 10,
+    "admin_historical": 10,
+    "public_projection_historical": 10,
+    "account_rows_unchanged": true
+  },
+  "deployment": {
+    "applied": true,
+    "runtime_unchanged": true,
+    "release_names": [
+      "20261211-accounting-notice-private-v1",
+      "20261211-accounting-notice-public-v1"
+    ],
+    "private_files": 7,
+    "public_files": 5
+  },
+  "live_verification": {
+    "backend/static/bynet.js": true,
+    "backend/static/bynet.css": true,
+    "backend/static/client/portal.js": true,
+    "backend/static/client/portal.css": true,
+    "backend/static/client/sw.js": true,
+    "live_status": {
+      "accounts": 10,
+      "active": 10,
+      "available": 10,
+      "historical_notice": 10,
+      "historical_flag_preserved": 10,
+      "time_faults": 0,
+      "renewal": {
+        "current": 9,
+        "off": 1
+      },
+      "public_notice": 10
+    }
+  }
+}

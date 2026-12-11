@@ -1,0 +1,11 @@
+# Distinguish historical accounting uncertainty from a live warning
+
+On the reviewed incident recovery release, the retained accounting flag is intentional. The status projection now supplies an accounting_historical_only boolean only when the account is active, enforcement is available, no current time/accounting fault exists, and the original recovery receipt and worker history independently validate. No policy, quota, identity, expiry, measured traffic, or retained flag is changed. Missing or invalid proof, a fresh fault, or unavailable enforcement retains the warning.
+
+Both administrator and subscriber interfaces display a localized blue information message for the verified historical state. Current warnings retain their prior caution text and yellow styling. Historical completed-period notices are blue only when their archived receipt is available. The portal service worker shell version advances to 11; credentials and account APIs remain outside its cache. This is a presentation/status-only change.
+
+Apply the patch to the matching immutable Dec 11 incident-renewal release (base hashes in the validation JSON); omit the administrator JS/CSS hunks on the separate public release, preserving its restricted asset surface. New private and public release directories are 20261211-accounting-notice-private-v1 and 20261211-accounting-notice-public-v1. The API services were restarted to load the release; VPN runtime, ingress, history collection and boot guard were not restarted. Previous portal releases remain available.
+
+Qualification: 184 tests executed, 183 passed and one optional fixture skipped; four additional browser/asset tests passed, including actual blue/yellow colors and both languages. A detached verified backup and a read-only live status projection confirmed ten active accounts with validated historical notices, zero time faults, nine current renewals and one off. Served admin and client assets matched the release hashes. Canonical VPN HTTPS and brand homepage both responded successfully with valid certificates.
+
+Rollback changes only the two notice-release selection drop-ins; use the previous verified portal versions. Never change live account counters or delete incident evidence for a display rollback.

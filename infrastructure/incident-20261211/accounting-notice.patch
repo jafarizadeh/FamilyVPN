@@ -1,0 +1,167 @@
+--- a/backend/bynet/recovery_history.py
++++ b/backend/bynet/recovery_history.py
+@@ -72,3 +72,25 @@
+     candidates = [e for e in prior if e["uncertain"] and e["stop_reason"] == "controller_lost"]
+     require(len(candidates) == 1 and candidates[0] is prior[-1])
+     return candidates[0]["position"]
++
++
++def historical_only(store, row, now, status, enforcement):
++    """Classify the *display* of retained uncertainty, never authorize access."""
++    if (status != "active" or enforcement != "available" or
++            row["fault"] or row["time_fault"] or not row["accounting_uncertain"] or
++            row["current_epoch"] is None):
++        return False
++    from . import cycles, independent_renewal
++    from .errors import Error
++    import sqlite3
++    try:
++        value = cycles._load(store, row)
++        if value is None or value["v"] != 3:
++            return False
++        # The existing proof validator and accounting checks must both pass.
++        epochs = independent_renewal._history(store, row, value, now)
++        recovered = checkpoint(store, row, value, epochs, now)
++        return bool(recovered and all(not e["uncertain"] or e["position"] == recovered
++                                      for e in epochs))
++    except (Error, ValueError, TypeError, KeyError, OverflowError, RecursionError, sqlite3.Error):
++        return False
+--- a/backend/bynet/state.py
++++ b/backend/bynet/state.py
+@@ -380,6 +380,9 @@
+         cycles.project(self, row, result, now)
+         from . import policy_editor
+         policy_editor.project(self, row, result)
++        from . import recovery_history
++        result["accounting_historical_only"] = recovery_history.historical_only(
++            self, row, now, policy, enforcement)
+         return result
+ 
+     def status(self, identity):
+--- a/backend/static/bynet.js
++++ b/backend/static/bynet.js
+@@ -198,6 +198,7 @@
+     availableQuota:["حجم در دسترس","Available allowance"],
+     heldAllowance:["سهمیهٔ کنارگذاشته‌شده برای ترافیک اندازه‌گیری‌نشده","Allowance held for unmeasured traffic"],
+     uncertainValidity:["ساعت سرور برای تعیین اعتبار این اشتراک قابل اتکا نیست. مدیر باید اعتبار اشتراک را بررسی کند.","The server clock cannot reliably determine whether this subscription is valid. Administrator review is required."],
++    recoveredUsage:["بخشی از تاریخچهٔ مصرف پیش از بازیابی سرور نامطمئن است. ثبت مصرف جدید حساب به‌صورت عادی انجام می‌شود.", "Some usage before server recovery remains uncertain. New account usage is being recorded normally."],
+     incompleteUsage:["بخشی از مصرف ثبت نشده است. مصرف واقعی ممکن است بیشتر باشد.","Some traffic could not be measured. Actual usage may be higher."],
+     lastStop:["علت آخرین توقف","Last stop"], normalStop:["پایان عادی نشست","Session ended normally"],
+     shutdownStop:["توقف سرویس","Service stopped"], connectionStop:["سرویس اتصال از دسترس خارج شد","Connection service became unavailable"],
+@@ -386,6 +387,11 @@
+     return t(Object.hasOwn(keys,d.renewal_state) ? keys[d.renewal_state] : "unknown");
+   }
+   function cycleManaged(d) { return d.cycle_managed === true || legacyRenewal(d) || independentRenewal(d); }
++  function historicalUsage(d) {
++    return d.accounting_historical_only === true && d.accounting_uncertain === true &&
++      d.time_uncertain !== true && d.status === "active" && d.enforcement === "available" &&
++      navigator.onLine && !dashNotice?.stale;
++  }
+   function usageLabel(d) { return cycleManaged(d) ? (d.accounting_uncertain ? "cycleMinimum" : "cycleUsage") :
+     (d.accounting_uncertain ? "confirmedUse" : "usage"); }
+   function endpointName(d) { return t(d.endpoint_mode==="direct_ip"?"endpointDirect":
+@@ -499,7 +505,7 @@
+         typeof d.latest_period.historical_accounting_uncertain === "boolean") &&
+       (d.absolute_expires_at == null || instant(d.absolute_expires_at)) &&
+       ["available","unavailable","pending"].includes(d.enforcement) && typeof d.online === "boolean" &&
+-      ["accounting_uncertain","time_uncertain"].every(k => d[k] === undefined || typeof d[k] === "boolean") &&
++      ["accounting_uncertain","time_uncertain","accounting_historical_only"].every(k => d[k] === undefined || typeof d[k] === "boolean") &&
+       integer(d.used_bytes) && (d.reserved_bytes === undefined || integer(d.reserved_bytes)) && ["quota_bytes","remaining_bytes","validity_seconds"].every(k => d[k] === null || integer(d[k])) &&
+       instant(d.created_at) && ["last_seen_at","activated_at","expires_at"].every(k => d[k] === null || instant(d[k]))) ||
+       new Set(items.map(d => d.id)).size !== items.length) throw failure("badReply");
+@@ -735,7 +741,11 @@
+       usage.append(node("small", "", t(usageLabel(d)) + " · " + (d.accounting_uncertain ? confirmedMinimum(d) : bytes(d.used_bytes))),
+         node("small", "", t("availableQuota") + " · " + allowance(d)));
+       const quota = quotaMeter(d); if (quota) usage.append(quota);
+-      if (d.accounting_uncertain) usage.append(node("small", "usage-warning", t("incompleteUsage")));
++      if (d.accounting_uncertain) {
++        const historical = historicalUsage(d);
++        usage.append(node("small", historical ? "usage-history-info" : "usage-warning",
++          t(historical ? "recoveredUsage" : "incompleteUsage")));
++      }
+       const v = validity(d), timing = node("div","row-validity"), remaining = node("small","row-time-left");
+       const remainingText = (v.state === "awaiting_first_use" ? t("validityWaiting") + " · " :
+         v.state === "expired" ? t("expired") + " · " : "") + timeText(v.left,v.state);
+@@ -1169,9 +1179,12 @@
+     validityWarning.textContent = d.time_uncertain ? t("uncertainValidity") : "";
+     const warning = $("detailBody").querySelector(".accounting");
+     warning.hidden = !d.accounting_uncertain;
+-    warning.textContent = d.accounting_uncertain ? t("incompleteUsage") : "";
++    const recovered = historicalUsage(d);
++    warning.dataset.tone = recovered ? "info" : "warning";
++    warning.textContent = d.accounting_uncertain ? t(recovered ? "recoveredUsage" : "incompleteUsage") : "";
+     const historical = $("detailBody").querySelector(".historical-accounting");
+     historical.hidden = d.latest_period?.historical_accounting_uncertain !== true && d.latest_period_unavailable !== true;
++    historical.dataset.tone = d.latest_period_unavailable ? "warning" : "info";
+     historical.textContent = historical.hidden ? "" : t(d.latest_period_unavailable ? "periodHistoryUnavailable" : "historicalUncertain");
+     const renewalPolicy = $("detailBody").querySelector(".renewal-policy");
+     renewalPolicy.hidden = !cycleManaged(d) || d.status === "revoked";
+--- a/backend/static/bynet.css
++++ b/backend/static/bynet.css
+@@ -271,3 +271,7 @@
+ .search-results {font-size:.8rem;color:var(--mute);padding:.1rem .65rem .65rem}
+ .reset-filters {margin-block-start:.85rem}
+ @media(max-width:720px){.search-control {flex:1 1 13rem;max-width:100%}.search-control input {width:100%;flex:1}.filters {gap:.5rem}.activity-badge {white-space:normal}}
++
++/* Audited historical accounting information, not a live fault. */
++.feedback.accounting[data-tone="info"],.feedback.historical-accounting[data-tone="info"] {background:#e8f2f8;color:#244c68;border-inline-start:3px solid #6b9db9}
++.row .usage-history-info {margin-block-start:.3rem;color:#315d7a}
+--- a/backend/static/client/portal.js
++++ b/backend/static/client/portal.js
+@@ -29,6 +29,7 @@
+         measuredShare:['درصد مصرف اندازه‌گیری‌شده','Measured share'],minimumShare:['حداقل درصد مصرف اندازه‌گیری‌شده','Minimum measured share'],
+         splitUnknown:['تفکیک ارسال و دریافت در دسترس نیست.','Directional breakdown unavailable.'],
+         held:['سهمیهٔ کنارگذاشته‌شده برای ترافیک اندازه‌گیری‌نشده','Allowance held for unmeasured traffic'],
++        recoveredUsage:["بخشی از تاریخچهٔ مصرف پیش از بازیابی سرور نامطمئن است. ثبت مصرف جدید حساب به‌صورت عادی انجام می‌شود.", "Some usage before server recovery remains uncertain. New account usage is being recorded normally."],
+         incomplete:['بخشی از ترافیک ثبت نشده است. مصرف واقعی ممکن است بیشتر باشد.','Some traffic could not be measured. Actual usage may be higher.'],
+         validityReview:['مدیر باید مدت اعتبار این اشتراک را بررسی کند.','An administrator needs to review this subscription’s validity period.'],
+         stopExpired:['آخرین نشست با پایان اعتبار متوقف شد.','The last session ended at expiry.'],stopController:['ارتباط سرور کنترل با آخرین نشست قطع شد.','The controller lost contact with the last session.'],
+@@ -187,7 +188,7 @@
+         for (const k of ['expires_at','activated_at']) {
+             if (!(k in o) || (o[k] !== null && (typeof o[k] !== 'string' || !Number.isFinite(Date.parse(o[k]))))) throw Error('unavailable');
+         }
+-        for (const flag of ['accounting_uncertain','time_uncertain']) {
++        for (const flag of ['accounting_uncertain','time_uncertain','accounting_historical_only']) {
+             if (flag in o && typeof o[flag] !== 'boolean') throw Error('unavailable');
+         }
+         const [upload,download] = directions(o);
+@@ -197,7 +198,7 @@
+             time:typeof o.auto_renew_time==='boolean'?o.auto_renew_time:null,
+             volumeBlock:integer(o.renewal_volume_block_bytes)?o.renewal_volume_block_bytes:null,
+             timeBlock:Number.isSafeInteger(o.renewal_time_block_seconds)&&o.renewal_time_block_seconds>0?o.renewal_time_block_seconds:null};
+-        return {renewal,upload,download,held,uncertain:o.accounting_uncertain === true, timeUncertain:o.time_uncertain === true, lastStop:o.last_stop_reason, status:o.status,used:o.used_bytes,limit:o.quota_bytes,left:o.remaining_bytes,ends:o.expires_at,duration:o.validity_seconds,activated:o.activated_at,
++        return {renewal,upload,download,held,uncertain:o.accounting_uncertain === true, historicalOnly:o.accounting_historical_only === true, timeUncertain:o.time_uncertain === true, lastStop:o.last_stop_reason, status:o.status,used:o.used_bytes,limit:o.quota_bytes,left:o.remaining_bytes,ends:o.expires_at,duration:o.validity_seconds,activated:o.activated_at,
+             label:typeof o.label==='string' && o.label.length<=80 ? o.label : null,
+             platform:['android','ios'].includes(o.platform) ? o.platform : null,
+             validity:validity(o),
+@@ -229,7 +230,10 @@
+         $('balanceTitle').textContent = t((incomplete || account?.held > 0) && account.limit !== null ? 'available' : 'remaining');
+         const reason = {expired:'stopExpired',controller_lost:'stopController',runtime_unavailable:'stopRuntime'};
+         const suffix = incomplete && Object.hasOwn(reason, account.lastStop) ? ' ' + t(reason[account.lastStop]) : '';
+-        $('accountingNote').textContent = incomplete ? t('incomplete') + suffix : '';
++        const historical = incomplete && account.historicalOnly && !account.timeUncertain &&
++            account.status === 'active' && account.enforcement === 'available' && currentObservation();
++        $('accountingNote').dataset.tone = historical ? 'info' : 'warning';
++        $('accountingNote').textContent = incomplete ? (historical ? t('recoveredUsage') : t('incomplete') + suffix) : '';
+         $('accountingNote').hidden = !incomplete;
+         paintAmount($('used'),account?.used,incomplete);
+         // Optional elements let a new script coexist with the previous static shell.
+--- a/backend/static/client/portal.css
++++ b/backend/static/client/portal.css
+@@ -306,3 +306,7 @@
+ .balance-renewals>.small-note{font-size:.69rem;margin-top:10px}
+ @media(max-width:850px) and (min-width:641px){.balance-renewal-items{grid-template-columns:1fr;gap:12px}}
+ @media(max-width:400px){.balance-renewal-items{grid-template-columns:1fr;gap:12px}}
++
++/* Historical and current accounting messages have distinct tones. */
++#accountingNote[data-tone="info"] {padding:10px 12px;border-radius:8px;background:#e8f2f8;color:#244c68;border-inline-start:3px solid #6b9db9}
++#accountingNote[data-tone="warning"] {padding:10px 12px;border-radius:8px;background:#fff2d6;color:#624a13;border-inline-start:3px solid #b78c35}
+--- a/backend/static/client/sw.js
++++ b/backend/static/client/sw.js
+@@ -1,5 +1,5 @@
+ 'use strict';
+-const cacheName = 'bynet-portal-shell-10';
++const cacheName = 'bynet-portal-shell-11';
+ const shell = ['/app/', '/app/portal.css', '/app/portal.js', '/app/qr.js', '/app/zxing.min.js', '/app/manifest.webmanifest', '/app/icon-192.png', '/app/icon-512.png', '/app/vazirmatn-regular.woff2', '/app/vazirmatn-semibold.woff2', '/app/vazirmatn-bold.woff2', '/app/vazirmatn-license.txt'];
+ self.addEventListener('install', event => event.waitUntil((async () => {
+     const cache = await caches.open(cacheName);
