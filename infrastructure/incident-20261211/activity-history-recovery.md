@@ -1,0 +1,11 @@
+# Activity history after the 2026-12-11 recovery
+
+The collector previously treated the retained account-level accounting uncertainty flag as evidence that every subsequent sample was unknown. That preserved safety, but hid newly measured traffic after audited recovery.
+
+Apply the accompanying unified diff to the exact original collector (SHA-256 recorded in activity-history-validation.json). Install the new immutable collector at /opt/bynet-activity-history/20261211-recovery-receipt-v1/bynet_activity_history.py. The installed systemd drop-in 62-history-recovery-receipt.conf replaces only ExecStart with the same source and destination arguments pointing at that version. Existing boot readiness dependency, permissions, source read-only mount, network isolation, minute timer and database schema remain unchanged.
+
+The read-only collector recognizes only the matching incident receipt and corresponding policy audit, validates its bounded allowance arithmetic and the retained closed worker evidence, and requires identical fingerprints in two consecutive observations. Receipt contents and identity are not exported by the chart. Newly uncertain epochs, clock errors, missing evidence, counter rollback, and sampling gaps remain unknown. The collector does not alter account flags, quota, expiration or prior recorded intervals. Historical incomplete warnings remain. No attempt is made to reconstruct earlier unknown traffic.
+
+Qualification: 164 executed tests passed (including the existing suite and inherited regression fixtures). Detached verified backup: all ten active accounts have matching receipts; newly observed idle intervals become known after a new baseline, old intervals and accounting source are unchanged. The live 01:45 CET observation was successful for all ten accounts: seven measured idle and three measured activity intervals. The actual chart reader returned partial current-hour buckets for all ten accounts, with real measured traffic for three and old unknown buckets preserved for all. The chart remains partial until the uncovered portion leaves the applicable bucket.
+
+Rollback: restore only the original collector selection through systemd configuration. Do not edit the history or accounting database to revert a collector release. No VPN runtime or portal service restart is needed.

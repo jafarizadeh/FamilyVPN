@@ -1,0 +1,152 @@
+--- a/scripts/bynet_activity_history.py
++++ b/scripts/bynet_activity_history.py
+@@ -126,6 +126,128 @@
+ 
+ def timestamp(value):
+     return value is None or type(value) in (float, int) and math.isfinite(value) and 0 <= value <= 1e12
++
++
++# Only this reviewed, audited incident can explain a retained historical flag.
++INCIDENT = "20261211-reboot-recovery-v1"
++RECOVERY_PREFIX = "incident_recovery_credit_v1:" + INCIDENT + ":"
++
++
++def recovery_evidence(db, identity, data):
++    """Return a private continuity fingerprint, not a policy or credit decision.
++
++    A retained account flag is not generally safe to ignore. Require the exact
++    bounded replacement receipt, its matching audit, and the closed worker
++    evidence. The observer remains strictly read-only with respect to source
++    state; it neither changes flags nor grants credit. A new uncertain epoch
++    (even if a flag was accidentally cleared) invalidates this evidence.
++    """
++    d = data["observation"]
++    if not d["accounting_uncertain"] or d["fault"] or d["time_fault"]:
++        return None
++    try:
++        # Older installations and minimal synthetic fixtures have no receipts.
++        for table in ("meta", "policy_audit"):
++            found = db.execute("SELECT type FROM sqlite_master WHERE name=?",
++                               (table,)).fetchall()
++            if len(found) != 1 or found[0][0] != "table":
++                return None
++        saved = db.execute("SELECT value FROM meta WHERE key=? AND "
++                           "typeof(value)='text' AND length(CAST(value AS BLOB))<=16384 LIMIT 2",
++                           (RECOVERY_PREFIX + identity,)).fetchall()
++        if len(saved) != 1:
++            return None
++        raw = saved[0][0]
++        r = json.loads(raw)
++        require(type(r) is dict and set(r) == {
++            "v", "incident", "at", "backup", "reason", "audit_id", "grant_bytes",
++            "old_cycle", "new_cycle", "old_flags", "old_cap", "new_cap",
++            "measured_bytes", "lifetime_reserved_bytes", "original_expiry",
++            "old_revision"})
++        at = r["at"]
++        require(type(r["v"]) is int and r["v"] == 1 and r["incident"] == INCIDENT
++                and timestamp(at) and at is not None
++                and integer(r["audit_id"]) and r["audit_id"] > 0
++                and integer(r["old_revision"]) and d["revision"] > r["old_revision"]
++                and d["activated_at"] is not None and d["activated_at"] <= at
++                and timestamp(r["original_expiry"])
++                and r["backup"] == "20261211T001102609912Z-924fd7ee45cd45469853dc56adf5d640"
++                and r["reason"] == "verified NTP after reboot; controller-lost counters remain uncertain; bounded replacement of current held headroom")
++        flags = r["old_flags"]
++        require(type(flags) is dict and set(flags) == {"fault", "time_fault", "accounting_uncertain"}
++                and all(type(x) is int and x in (0, 1) for x in flags.values())
++                and flags["fault"] == flags["accounting_uncertain"] == 1)
++        old, new = r["old_cycle"], r["new_cycle"]
++        held, measured, grant = r["lifetime_reserved_bytes"], r["measured_bytes"], r["grant_bytes"]
++        require(type(old) is dict and type(new) is dict and old.get("v") == new.get("v") == 3
++                and old.get("mode") == new.get("mode") == "independent"
++                and all(integer(x) for x in (held, measured, grant, r["old_cap"], r["new_cap"]))
++                and all(integer(old[k]) for k in ("base_used", "base_reserved", "base_up",
++                                                 "base_down", "epoch_cursor", "quota", "volume_granted"))
++                and old["base_up"] + old["base_down"] == old["base_used"]
++                and grant > 0 and measured + held == r["old_cap"]
++                and new == dict(old, base_reserved=held)
++                and grant == held - old["base_reserved"]
++                and r["old_cap"] == old["base_used"] + old["base_reserved"] + old["quota"] + old["volume_granted"]
++                and r["new_cap"] == r["old_cap"] + grant)
++        audit = db.execute("SELECT at,action,measured_before,quota_before,quota_after,"
++                           "reserved_before,reserved_after FROM policy_audit "
++                           "WHERE id=? AND device_id=? LIMIT 2",
++                           (r["audit_id"], identity)).fetchall()
++        require(len(audit) == 1 and tuple(audit[0]) == (
++            at, "emergency_recovery_credit", measured, r["old_cap"], r["new_cap"], held, held))
++        counters = db.execute("SELECT used_bytes,reserved_bytes FROM devices WHERE id=?",
++                              (identity,)).fetchone()
++        require(counters is not None and all(integer(x) for x in counters)
++                and counters[0] >= measured and counters[1] >= held)
++        # Bind the receipt to the worker history in the same locked snapshot.
++        rows = db.execute("SELECT rowid,id,up,down,closed,uncertain,started_at,sampled_at,"
++                          "closed_at,stop_reason FROM epochs WHERE device_id=? ORDER BY rowid LIMIT ?",
++                          (identity, MAX_EPOCHS + 1)).fetchall()
++        require(len(rows) == len(data["epochs"]) <= MAX_EPOCHS)
++        prior = []
++        uncertain = []
++        for pos, epoch, up, down, closed, doubt, start, sampled, end, reason in rows:
++            require(integer(pos) and pos > 0 and type(epoch) is str and ID.fullmatch(epoch)
++                    and timestamp(start) and start is not None and timestamp(sampled)
++                    and sampled is not None and start <= sampled)
++            key = hashlib.sha256(epoch.encode("ascii")).hexdigest()
++            require(data["epochs"].get(key) == [up, down, closed, doubt])
++            if doubt:
++                # Any new uncertainty after the receipt must remain a gap.
++                require(closed == 1 and timestamp(end) and end is not None
++                        and sampled <= end <= at)
++                uncertain.append((pos, key, up, down, start, sampled, end, reason))
++            if pos > old["epoch_cursor"] and start <= at:
++                require(closed == 1 and timestamp(end) and end is not None
++                        and sampled <= end <= at)
++                prior.append((pos, key, up, down, doubt, end, reason))
++        require(bool(prior) and old["base_used"] + sum(e[2] + e[3] for e in prior) == measured)
++        candidates = [e for e in prior if e[4] and e[6] == "controller_lost"]
++        require(len(candidates) == 1 and candidates[0] == prior[-1])
++        # Do not export the receipt or the identity. Bind both successive
++        # samples to identical historical evidence and the recovery boundary.
++        digest = hashlib.sha256(packed([hashlib.sha256(raw.encode("utf-8")).hexdigest(),
++                                        uncertain, prior]).encode("utf-8")).hexdigest()
++        return {"at": at, "digest": digest}
++    except (HistoryError, ValueError, TypeError, KeyError, OverflowError, RecursionError, sqlite3.Error):
++        # Missing/malformed evidence never makes a held interval trustworthy.
++        return None
++
++
++def retained_history_only(old, new, prior, current):
++    if old is None:
++        return False
++    proof = new.get("recovery_evidence")
++    return (type(proof) is dict and set(proof) == {"at", "digest"}
++            and timestamp(proof["at"]) and proof["at"] is not None
++            and type(proof["digest"]) is str and re.fullmatch(r"[a-f0-9]{64}", proof["digest"])
++            and proof == old.get("recovery_evidence")
++            and prior.get("available") is True
++            and current["accounting_uncertain"] == prior.get("accounting_uncertain") == 1
++            and current["fault"] == prior.get("fault") == 0
++            and current["time_fault"] == prior.get("time_fault") == 0
++            and proof["at"] <= prior["observed_at"] <= current["observed_at"])
+ 
+ 
+ def read_source(path):
+@@ -166,6 +288,10 @@
+             d["up"] += up
+             d["down"] += down
+             require(max(d["up"], d["down"]) <= MAX_BYTES, "counter_bound")
++        for identity, data in result.items():
++            proof = recovery_evidence(db, identity, data)
++            if proof is not None:
++                data["recovery_evidence"] = proof
+         return result
+ 
+ 
+@@ -343,7 +469,8 @@
+                 prior = old["observation"] if old else {}
+                 # A closed, unchanged uncertain epoch contributes no new bytes.
+                 # Preserve its historical gap without tainting later clean deltas.
+-                if (current["accounting_uncertain"] or prior.get("accounting_uncertain")
++                if ((current["accounting_uncertain"] or prior.get("accounting_uncertain"))
++                        and not retained_history_only(old, new, prior, current)
+                         or any(e[3] and (not e[2] or old is None or old["epochs"].get(key) != e)
+                                for key, e in new["epochs"].items())):
+                     reasons.append("accounting_uncertain")

@@ -1,0 +1,43 @@
+{
+  "base_sha256": "4f50b2d41453a829b962aa3f253c54106f2a6297637d97268b22206904d0b1e9",
+  "deployed_sha256": "4e56d096e19dba1f55b023d414fcd8551643fee08afd3c570eeb7f2d416bcdc9",
+  "qualification": {
+    "snapshot_accounts": 10,
+    "recovery_receipts_verified": 10,
+    "detached_second_interval_known_idle": 10,
+    "historical_intervals_preserved": true,
+    "source_unchanged": true,
+    "synthetic_tests_passed": 164
+  },
+  "deployment": {
+    "installed": true,
+    "release": "/opt/bynet-activity-history/20261211-recovery-receipt-v1/bynet_activity_history.py",
+    "sha256": "4e56d096e19dba1f55b023d414fcd8551643fee08afd3c570eeb7f2d416bcdc9",
+    "first_sample": "success",
+    "vpn_and_portals_unchanged": true,
+    "timer_active": true
+  },
+  "live_validation": [
+    {
+      "sample_at_utc": "2026-12-11T00:45:00.919723+00:00",
+      "source_available": true,
+      "active_observations": 10,
+      "verified_receipts": 10,
+      "latest_interval_evidence": {
+        "no_observed_traffic": 7,
+        "activity_observed": 3
+      },
+      "latest_interval_reasons": {},
+      "latest_interval_measured_bytes": 254432,
+      "historical_incomplete_preserved": 10
+    },
+    {
+      "chart_current_hour": {
+        "partial": 10,
+        "old_unknown_preserved": 10,
+        "current_hour_has_measured_traffic": 3
+      },
+      "chart_accounts_checked": 10
+    }
+  ]
+}
