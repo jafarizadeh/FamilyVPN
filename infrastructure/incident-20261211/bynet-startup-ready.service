@@ -1,0 +1,17 @@
+[Unit]
+Description=ByNet boot gate for trusted time and wired network
+Wants=network-online.target systemd-timesyncd.service
+After=network-online.target systemd-timesyncd.service
+
+[Service]
+Type=oneshot
+User=bynet
+Group=bynet
+ExecStart=/usr/bin/python3 -I -B /usr/local/lib/bynet/startup_ready.py
+RemainAfterExit=yes
+TimeoutStartSec=infinity
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+CapabilityBoundingSet=

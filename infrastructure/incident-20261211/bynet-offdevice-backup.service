@@ -1,0 +1,12 @@
+[Unit]
+Description=Copy latest verified ByNet backup to private Ubuntu storage
+StartLimitIntervalSec=15min
+StartLimitBurst=3
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I -B %h/.local/lib/bynet/backup_pull.py
+TimeoutStartSec=300
+Restart=on-failure
+RestartSec=60
+UMask=0077

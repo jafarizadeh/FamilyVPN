@@ -1,0 +1,17 @@
+{
+  "synthetic_tests_run": 139,
+  "passed": 138,
+  "optional_skipped": 1,
+  "live_snapshot_accounts": 10,
+  "renewal_current": 9,
+  "renewal_off": 1,
+  "blocked": 0,
+  "premature_grants": 0,
+  "runtime_restarted": false,
+  "ingress_restarted": false,
+  "https_verified_from_ubuntu": true,
+  "boot_guard_live_verified": true,
+  "reboot_tested": false,
+  "offdevice_backup_verified": true,
+  "offdevice_timer_first_run": "success"
+}

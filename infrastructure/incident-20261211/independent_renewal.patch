@@ -1,0 +1,33 @@
+--- a/backend/bynet/independent_renewal.py
++++ b/backend/bynet/independent_renewal.py
+@@ -103,6 +103,8 @@
+     settled = policy_credit.settled_cursor(store, row)
+     epochs = cycles._tail(store, row, value)
+     require(len(epochs) <= cycles.MAX_CYCLE_EPOCHS)
++    from . import recovery_history
++    recovered = recovery_history.checkpoint(store, row, value, epochs, now)
+     opened = []
+     uncertain = False
+     latest_closed = None
+@@ -113,8 +115,10 @@
+             require(epoch["closed_at"] <= now)
+             latest_closed = epoch
+             if epoch["uncertain"]:
+-                require(epoch["position"] <= settled
+-                        and epoch["stop_reason"] in cycles.POLICY_STOPS)
++                require((epoch["position"] <= settled
++                         and epoch["stop_reason"] in cycles.POLICY_STOPS)
++                        or (recovered > 0 and epoch["position"] == recovered
++                            and epoch["stop_reason"] == "controller_lost"))
+                 uncertain = True
+             else:
+                 require(epoch["stop_reason"] in cycles.CLEAN_STOPS
+@@ -139,7 +143,7 @@
+     if row["accounting_uncertain"]:
+         known = store.db.execute(
+             "SELECT 1 FROM epochs WHERE device_id=? AND closed=1 AND uncertain=1 "
+-            "AND rowid<=? LIMIT 1", (row["id"], max(value["epoch_cursor"], settled))).fetchone()
++            "AND rowid<=? LIMIT 1", (row["id"], max(value["epoch_cursor"], settled, recovered))).fetchone()
+         require(known is not None)
+     return epochs
+ 
